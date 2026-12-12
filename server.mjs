@@ -1,0 +1,113 @@
+import http from 'node:http';
+import {createHash,randomUUID} from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawn} from 'node:child_process';
+import Model from './ui/model.js';
+
+const port=Number(process.env.PROJECTS_PORT||48627), host='127.0.0.1', base='http://'+host+':'+port;
+const home=path.resolve(process.env.PROJECTS_HOME||path.join(os.homedir(),'.folio-projects'));
+const files=path.join(home,'pdf'), registry=path.join(home,'projects.json');
+fs.mkdirSync(files,{recursive:true,mode:0o700});
+const ui=fileURLToPath(new URL('./ui/',import.meta.url));
+const assets={'index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript'};
+const read=()=>fs.existsSync(registry)?JSON.parse(fs.readFileSync(registry,'utf8')):null;
+async function bytes(req,max=25*1024*1024){
+  let n=0;const chunks=[];
+  for await(const c of req){n+=c.length;if(n>max)throw Error('파일이 너무 큽니다.');chunks.push(c)}
+  return Buffer.concat(chunks);
+}
+function save(data){
+  const s=read();if((s?.rev??0)!==data.rev)throw Error('다른 창에서 저장했습니다. 새로고침 후 다시 시도하세요.');
+  Model.check(data);data.rev++;
+  const tmp=registry+'.'+randomUUID();
+  fs.writeFileSync(tmp,JSON.stringify(data),{flush:true,mode:0o600});
+  if(s)fs.copyFileSync(registry,registry+'.previous');
+  fs.renameSync(tmp,registry);return {rev:data.rev};
+}
+let calls=[];
+async function nasa(body){
+  const q=String(body.q||'').trim().slice(0,280);
+  if(!q)throw Error('검색어를 입력하세요.');
+  const id=q.match(/^(?:https:\/\/ntrs\.nasa\.gov\/citations\/)?(\d{10,12})\/?$/)?.[1];
+  const url=new URL('https://ntrs.nasa.gov/api/citations/'+(id||'search'));
+  if(!id){
+    url.searchParams.set(['title','reportNumber','q'].includes(body.field)?body.field:'q',q);
+    url.searchParams.set('page.size','12');
+    url.searchParams.set('page.from',String(Math.min(9988,Math.max(0,parseInt(body.from)||0))));
+    if(body.pdf)url.searchParams.set('disseminated','DOCUMENT_AND_METADATA');
+    for(const [key,suffix] of [['start','-01-01'],['end','-12-31']])if(/^\d{4}$/.test(body[key]))url.searchParams.set(key==='start'?'published.gte':'published.lte',body[key]+suffix);
+  }
+  calls=calls.filter(t=>Date.now()-t<900000);
+  if(calls.length>=440)throw Error('NASA 검색을 잠시 후 다시 시도하세요.');
+  calls.push(Date.now());
+  let r;
+  const signal=AbortSignal.timeout(15500);
+  try{
+    const request=()=>fetch(url,{signal,redirect:'error'});
+    r=await request();
+    if([502,503,504].includes(r.status)&&!r.headers.has('retry-after')&&calls.length<440){
+      await r.body?.cancel();
+      await new Promise(resolve=>setTimeout(resolve,1200));
+      calls.push(Date.now());r=await request();
+    }
+  }catch{throw Error('NASA에 연결하지 못했습니다. 네트워크를 확인하세요.')}
+  if(r.status===404)return {total:0,items:[]};
+  if(!r.ok)throw Error('NTRS 응답 오류 ('+r.status+'). 잠시 후 다시 시도하세요.');
+  const j=await r.json();
+  return {total:id?1:j.stats?.total||0,items:(id?[j]:j.results||[]).map(x=>({
+    id:String(x.id),title:x.title||String(x.id),code:x.otherReportNumbers?.[0]||'NTRS '+x.id,
+    author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).slice(0,8).join(' · '),
+    date:x.publications?.[0]?.publicationDate?.slice(0,10)||'',type:x.stiType||'',
+    pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,1200)||''
+  }))};
+}
+const server=http.createServer(async(req,res)=>{
+  const json=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj))};
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  try{
+    if(req.headers.host!==host+':'+port)return json({},403);
+    const page=new URL(req.url,base).pathname.slice(1)||'index.html';
+    if(req.method==='GET'&&Object.hasOwn(assets,page)){res.setHeader('Content-Type',assets[page]);return res.end(fs.readFileSync(path.join(ui,page)))}
+    if(page==='favicon.ico'){res.writeHead(204);return res.end()}
+    if(req.method==='GET'&&/^pdf\/[a-f0-9]{64}$/.test(page)&&req.headers['sec-fetch-site']!=='cross-site'){
+      const file=path.join(home,page+'.pdf');if(!fs.existsSync(file))return json({error:'다른 기기의 PDF입니다. 해당 판본에 사본을 다시 연결하세요.'},404);
+      res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition','inline; filename="document.pdf"');
+      return fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);
+    }
+    if(req.method!=='POST'||req.headers.origin!==base||req.headers['x-projects']!=='1')return json({},403);
+    if(page==='upload'){
+      const b=await bytes(req,100*1024*1024);
+      if(b.subarray(0,5).toString()!=='%PDF-')throw Error('PDF 형식을 확인하세요.');
+      const key=createHash('sha256').update(b).digest('hex'),target=path.join(files,key+'.pdf');
+      if(!fs.existsSync(target)){
+        const tmp=path.join(files,randomUUID()+'.tmp');fs.writeFileSync(tmp,b,{flush:true,mode:0o600});fs.renameSync(tmp,target);
+      }
+      return json({key});
+    }
+    const data=JSON.parse((await bytes(req)).toString()||'{}');
+    if(page==='load')return json(read());
+    if(page==='save')return json(save(data));
+    if(page==='export'){
+      if(!['csv','json','md'].includes(data.ext)||typeof data.contents!=='string')return json({},400);
+      const exports=path.join(home,'exports');fs.mkdirSync(exports,{recursive:true,mode:0o700});
+      const filename='Folio-'+new Date().toISOString().replace(/[:.]/g,'-')+'-'+randomUUID().slice(0,5)+'.'+data.ext;
+      const target=path.join(exports,filename);
+      fs.writeFileSync(target,data.contents,{flag:'wx',mode:0o600,flush:true});return json({path:target});
+    }
+    if(page==='search')return json(await nasa(data));
+    if(page==='present')return json({found:/^[0-9a-f]{64}$/.test(data.key)&&fs.existsSync(path.join(files,data.key+'.pdf'))});
+    return json({},404);
+  }catch(e){return json({error:e.message},400)}
+});
+server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Check running server at '+base:e.message);process.exitCode=1});
+server.listen(port,host,()=>{
+  console.log('Folio Projects   '+base+'   /   Ctrl+C to stop');
+  if(process.argv.includes('--open')){
+    const [cmd,...args]=process.platform==='win32'?['rundll32.exe','url.dll,FileProtocolHandler',base]:[process.platform==='darwin'?'open':'xdg-open',base];
+    const child=spawn(cmd,args,{stdio:'ignore',windowsHide:true});child.on('error',()=>console.log(base));child.unref();
+  }
+});
