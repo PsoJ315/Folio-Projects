@@ -26,7 +26,21 @@ const Model=(()=>{
     return {id:uid(),code,title,kind,scope:'',note:'',author:'',ntrs:'',events:[],
       versions:[{id:uid(),label,url,date,body:'',source:'',basis:'',file:'',filename:''}]};
   }
-  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
+  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,d.abstract,d.excerpt,d.projectIndex?.role,d.projectIndex?.proof,...(d.funding||[]),...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
+  const roles=['관련 자료','소속 연구','비교·참조'];
+  function indexDocument(project,source,existingId,entry){
+    let d=project.docs.find(item=>item.id===existingId);
+    if(existingId&&!d)throw Error('저장 대상 문서를 다시 확인하세요.');
+    if(!d){
+      if(dup(project,source))throw Error('기존 문서와 번호 또는 원문 주소가 겹칩니다. 문서 대장에서 확인하세요.');
+      d=structuredClone(source);
+      d.id=uid();d.events=[];
+      for(const v of d.versions)v.id=uid();
+      project.docs.unshift(d);
+    }
+    d.projectIndex={...entry};
+    return d;
+  }
   const dup=(p,d)=>p.docs.find(x=>x.id!==d.id&&((d.ntrs&&x.ntrs===d.ntrs)||(d.code&&norm(d.code)&&norm(d.code)===norm(x.code))||d.versions.some(v=>v.url&&x.versions.some(w=>w.url===v.url))));
   function check(data){
     function ok(x,m='프로젝트 데이터 형식을 확인하세요.'){if(!x)throw Error(m)}
@@ -48,6 +62,15 @@ const Model=(()=>{
       }
       for(const d of p.docs){
         fields(d,'title code kind scope author note ntrs');ok(d.title.trim(),'문서 제목이 필요합니다.');
+        if(d.abstract!==undefined)fields(d,'abstract');
+        if(d.excerpt!==undefined)fields(d,'excerpt');
+        if(d.funding!==undefined)ok(Array.isArray(d.funding)&&d.funding.length<=40&&d.funding.every(f=>typeof f==='string'&&f.length<=200));
+        if(d.projectIndex!==undefined){
+          const entry=d.projectIndex;
+          fields(entry,'role proof source date');
+          ok(roles.includes(entry.role)&&entry.proof.trim()&&entry.date,'프로젝트 색인에 역할과 근거가 필요합니다.');
+          links(entry);date(entry.date);
+        }
         const vs=ids(d.versions);ok(vs.size>0);ids(d.events);
         for(const v of d.versions){
           fields(v,'label date body url file filename source basis');links(v);date(v.date);
@@ -83,7 +106,7 @@ const Model=(()=>{
       return {id:uid(),title:d.title,type:d.kind||'기술문헌',group:v.body?'doc':'ref',kind:'REF',url:v.url,author:d.author,year:v.date.slice(0,4),ident:d.code,collection:p.name,tags:d.scope,note:[v.label,d.note,v.body].filter(Boolean).join('\n').slice(0,20000),created:now,updated:now};
     })};
   }
-  return {uid,fmt,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio};
+  return {uid,fmt,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio,roles,indexDocument};
 })();
 if(typeof module!=='undefined')module.exports=Model;
 

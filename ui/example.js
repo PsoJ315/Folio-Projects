@@ -74,6 +74,8 @@ const exampleIndex=[
  },
  {
   "id": "20100023397",
+  "abstract": "… two scenarios from the NASA Ares I project",
+  "funding": ["WBS 136905.02.07.04.03"],
   "title": "Probabilistic Design Analysis (PDA) Approach to Determine the Probability of Cross-System Failures for a Space Launch Vehicle",
   "date": "2010-06-07",
   "author": "Shih, Ann T. · Lo, Yunnhon · Ward, Natalie C.",
