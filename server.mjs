@@ -6,13 +6,14 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import Model from './ui/model.js';
+import Discovery from './ui/discovery.js';
 
 const port=Number(process.env.PROJECTS_PORT||48627), host='127.0.0.1', base='http://'+host+':'+port;
 const home=path.resolve(process.env.PROJECTS_HOME||path.join(os.homedir(),'.folio-projects'));
 const files=path.join(home,'pdf'), registry=path.join(home,'projects.json');
 fs.mkdirSync(files,{recursive:true,mode:0o700});
 const ui=fileURLToPath(new URL('./ui/',import.meta.url));
-const assets={'index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript'};
+const assets={'index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript','discovery.js':'text/javascript','finder.js':'text/javascript'};
 const read=()=>fs.existsSync(registry)?JSON.parse(fs.readFileSync(registry,'utf8')):null;
 async function bytes(req,max=25*1024*1024){
   let n=0;const chunks=[];
@@ -31,7 +32,7 @@ let calls=[];
 async function nasa(body){
   const q=String(body.q||'').trim().slice(0,280);
   if(!q)throw Error('검색어를 입력하세요.');
-  const id=q.match(/^(?:https:\/\/ntrs\.nasa\.gov\/citations\/)?(\d{10,12})\/?$/)?.[1];
+  const id=Discovery.idOf(q);
   const url=new URL('https://ntrs.nasa.gov/api/citations/'+(id||'search'));
   if(!id){
     url.searchParams.set(['title','reportNumber','q'].includes(body.field)?body.field:'q',q);
@@ -40,13 +41,56 @@ async function nasa(body){
     if(body.pdf)url.searchParams.set('disseminated','DOCUMENT_AND_METADATA');
     for(const [key,suffix] of [['start','-01-01'],['end','-12-31']])if(/^\d{4}$/.test(body[key]))url.searchParams.set(key==='start'?'published.gte':'published.lte',body[key]+suffix);
   }
+  const r=await nasaFetch(url);
+  if(r.status===404)return {total:0,items:[]};
+  if(!r.ok)throw Error('NTRS 응답 오류 ('+r.status+'). 잠시 후 다시 시도하세요.');
+  const j=await r.json();
+  const result={total:id?1:j.stats?.total||0,items:(id?[j]:j.results||[]).map(x=>({
+    id:String(x.id),title:x.title||String(x.id),code:x.otherReportNumbers?.[0]||'NTRS '+x.id,
+    author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).slice(0,8).join(' · '),
+    date:x.publications?.[0]?.publicationDate?.slice(0,10)||'',type:x.stiType||'',
+    pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,32000)||'',
+    funding:[...new Set((x.fundingNumbers||[]).map(f=>String(f.number||'').trim()).filter(v=>v.length>=5&&v.length<=200&&/\d/.test(v)))].slice(0,40)
+  }))};
+  if(id && body.includeText===true && String(j.id)===id){
+    // Only follow a public text link for this exact record, never a user-supplied URL.
+    const base='https://ntrs.nasa.gov/api/citations/'+id+'/downloads/';
+    const link=j.downloads?.map(d=>d.links?.fulltext).find(x=>typeof x==='string'&&x.endsWith('.txt'));
+    result.notice='공개 텍스트가 없어 서지정보와 초록을 사용했습니다.';
+    if(link)try{
+      const u=new URL(link,base);
+      if(!u.href.startsWith(base)||!/^[A-Za-z0-9_.%-]+\.txt$/.test(u.href.slice(base.length)))return result;
+      let response=await nasaFetch(u,'manual');
+      if([301,302,303,307,308].includes(response.status)){
+        const target=new URL(response.headers.get('location'),u);
+        await response.body?.cancel();
+        if(target.origin!=='https://sti-public.s3.us-gov-west-1.amazonaws.com'||
+           target.username||target.password||target.pathname!=='/'+id+'/'+u.href.slice(base.length))return result;
+        response=await nasaFetch(target);
+      }
+      if(!response.ok || !/^text\/plain/i.test(response.headers.get('content-type')||'')){
+        await response.body?.cancel();return result;
+      }
+      const decoder=new TextDecoder();
+      let text='';
+      for await (const chunk of response.body){
+        text+=decoder.decode(chunk,{stream:true});
+        if(text.length>=120000)break;
+      }
+      result.fulltext=text.slice(0,120000).trim();
+      if(result.fulltext)result.notice='NTRS 공개 텍스트 '+result.fulltext.length.toLocaleString('ko')+'자 대조'+(text.length>=120000?' (앞부분)':'');
+    }catch{result.notice='본문을 가져오지 못해 서지정보와 초록을 사용했습니다.'}
+  }
+  return result;
+}
+async function nasaFetch(url,redirect='error'){
   calls=calls.filter(t=>Date.now()-t<900000);
   if(calls.length>=440)throw Error('NASA 검색을 잠시 후 다시 시도하세요.');
   calls.push(Date.now());
   let r;
   const signal=AbortSignal.timeout(15500);
   try{
-    const request=()=>fetch(url,{signal,redirect:'error'});
+    const request=()=>fetch(url,{signal,redirect});
     r=await request();
     if([502,503,504].includes(r.status)&&!r.headers.has('retry-after')&&calls.length<440){
       await r.body?.cancel();
@@ -54,15 +98,7 @@ async function nasa(body){
       calls.push(Date.now());r=await request();
     }
   }catch{throw Error('NASA에 연결하지 못했습니다. 네트워크를 확인하세요.')}
-  if(r.status===404)return {total:0,items:[]};
-  if(!r.ok)throw Error('NTRS 응답 오류 ('+r.status+'). 잠시 후 다시 시도하세요.');
-  const j=await r.json();
-  return {total:id?1:j.stats?.total||0,items:(id?[j]:j.results||[]).map(x=>({
-    id:String(x.id),title:x.title||String(x.id),code:x.otherReportNumbers?.[0]||'NTRS '+x.id,
-    author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).slice(0,8).join(' · '),
-    date:x.publications?.[0]?.publicationDate?.slice(0,10)||'',type:x.stiType||'',
-    pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,1200)||''
-  }))};
+  return r;
 }
 const server=http.createServer(async(req,res)=>{
   const json=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(obj))};
