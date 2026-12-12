@@ -1,4 +1,5 @@
 * text=auto eol=lf
 *.woff2 binary
-*.cmd text eol=crlf
+# Keep Windows launchers byte-for-byte identical in downloads and checkouts.
+*.cmd -text
 Folio-Projects.html -text
