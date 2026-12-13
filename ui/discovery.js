@@ -5,7 +5,7 @@ const Discovery = (() => {
   const key = s => stable(s).replace(/[\s_-]/g,'');
   const compact = s => (s || '').normalize('NFKC').replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const idOf = s => String(s || '').trim().match(/^(?:(?:NTRS\s*(?:ID\s*)?[:#-]?\s*)|(?:https?:\/\/ntrs\.nasa\.gov\/(?:api\/)?citations\/))?(\d{10,12})(?:\/?(?:[?#].*)?|\/downloads\/[^?\s]+(?:\?.*)?)$/i)?.[1] || '';
+  const idOf = s => String(s || '').trim().match(/^(?:(?:NTRS\s*(?:ID\s*)?[:#-]?\s*)|(?:https?:\/\/ntrs\.nasa\.gov\/(?:api\/)?citations\/))?(\d{10,16})(?:\/?(?:[?#].*)?|\/downloads\/[^?\s]+(?:\?.*)?)$/i)?.[1] || '';
   const nasaURL = id => 'https://ntrs.nasa.gov/citations/'+id;
   const ntrs = d => idOf(d.ntrs) || idOf(d.code) || d.versions.map(v=>idOf(v.url)).find(Boolean) || '';
   const catalog = [

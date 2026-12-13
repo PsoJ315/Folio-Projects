@@ -97,6 +97,17 @@ button.related{width:100%;justify-content:flex-start;border-radius:7px;padding:8
  #frame{grid-template-columns:207px 1fr}#side{padding-left:12px;padding-right:12px}.row{grid-template-columns:minmax(0,1fr) 118px 68px 83px 88px 14px;gap:6px;padding:13px}
  .row .tag{font-size:11px;padding:3px 5px}.row time{font-size:12px}.globe{right:-6%}.network{gap:12px}.node{padding:12px}.pivot:before{left:-12px;right:-12px}
 }
+.records .sectiontitle,#collected .sectiontitle,.collect-state .sectiontitle{flex-wrap:wrap}
+.collect-state{background:var(--soft)}.collect-state strong{display:inline-block;color:var(--blue);font-size:24px;letter-spacing:-.035em;margin:10px 3px 0 0}
+.collect-state progress{accent-color:var(--blue);width:100%;height:7px;display:block;margin:14px 0}
+#collected{scroll-margin-top:85px;overflow-wrap:anywhere}.collect-pages{display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;color:var(--gray);margin:10px 0}
+.collect-picks{border-bottom:1px solid var(--border);padding:4px 0 13px;margin-bottom:0}
+.collect-item{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding:19px 7px;border-bottom:1px solid var(--line);align-items:start}
+.collect-item input{margin:4px 0;width:17px;height:17px;accent-color:var(--blue)}
+.collect-meta,.collect-item summary{font-size:13px;color:var(--gray)}.collect-meta .tag{margin-right:8px}
+.collect-item h3{font-size:16px;line-height:1.4;margin:8px 0}.collect-item summary{cursor:pointer;color:var(--blue);margin:8px 0 0}
+.collect-proof,.collect-item details p{line-height:1.65;color:var(--sub);white-space:pre-wrap}.collect-item details .muted{margin-top:8px}
+@media(max-width:640px){.collect-item{padding:15px 0;gap:5px}.collect-picks .spacer{display:none}.collect-state{padding:14px}.collect-pages{margin:0}}
 @media(max-width:1030px){
  .globe{right:-14%;mask-image:linear-gradient(to right,transparent 16%,black 49%)}.herotxt{width:69%}.row{grid-template-columns:minmax(0,1fr) 116px 86px 90px 13px}.row>span:nth-child(3){display:none}.metrics .flat{padding:0 10px}.hd{align-items:flex-start}.hd .actions{flex-shrink:0}
  .event{grid-template-columns:100px 1fr}.network{grid-template-columns:1fr}.pivot{grid-row:1}.pivot:before{display:none}
@@ -168,6 +179,56 @@ button.related{width:100%;justify-content:flex-start;border-radius:7px;padding:8
 .search-aliases{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;color:var(--sub);font-size:13px}
 .search-aliases button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .result-scope{font-size:13px;line-height:1.55;color:#425c81;margin:5px 0;overflow-wrap:anywhere}
+.switch-patch{width:23px;height:23px;flex:none;object-fit:contain}
+.switcher button>span{min-width:0;overflow-wrap:anywhere}
+.hero-art{position:absolute;inset:0 0 0 52%;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.hero-photo{width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent 0%,#000 40%)}
+.hero-patch{position:absolute;left:58%;transform:translateX(-50%);height:80%;width:56%;max-height:178px;object-fit:contain;filter:drop-shadow(0 5px 7px #112b552b)}
+.hero-art:not(.with-photo){background:radial-gradient(#779fe149 .8px,transparent 1px) 0 0 / 14px 14px;mask-image:linear-gradient(90deg,transparent,#000 16%)}
+.with-photo .hero-patch{left:21%;width:24%;height:64%;filter:drop-shadow(0 2px 5px #10274352)}
+.hero .herotxt{position:relative}
+.hero.has-photo .herotxt{width:54%}
+.hero.has-photo.has-patch .herotxt{width:52%}
+.heroTitle h1{min-width:0}.heroTitle button{flex-shrink:0}
+.hero .art-edit{position:absolute;top:12px;right:12px;z-index:1;background:#fffffff2;color:#315483;border-color:#c8d8f3a3;box-shadow:0 1px 4px #183c7115;backdrop-filter:blur(7px)}
+.hero .art-edit:hover{background:#fff;border-color:#a4bce5;color:var(--blue)}
+.art-preview{border-radius:10px;position:relative;background:linear-gradient(103deg,#f4f8ff 4%,#eff5ff 55%,#deeaff);border:1px solid #d9e4fa;min-height:100px;aspect-ratio:5.8;overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:15px;margin:8px 0 11px}
+.art-preview .globe{height:100%;right:0;opacity:1;max-width:54%}
+.art-caption{display:grid;gap:4px;width:50%;position:relative}
+.art-caption small{color:var(--blue);font-size:10px;letter-spacing:.09em;font-weight:610}
+.art-caption strong{font-size:18px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--blue)}
+.art-row b{font-weight:600;color:var(--fg);margin-right:auto}
+.art-panel [hidden]{display:none}
+.art-row [data-pick]{color:var(--blue);min-width:60px}
+.art-position label:not(.searchbox){display:flex;align-items:center;gap:9px;white-space:nowrap}
+.art-position label span{margin:0 6px 0 0}
+.art-position input{padding:0;cursor:pointer;accent-color:var(--blue);min-height:20px}
+.art-panel .muted{margin-top:12px}
+.project-visuals{margin:12px 0;padding:10px 12px;border:1px solid var(--border);border-radius:9px}
+.project-visuals summary{color:var(--blue);font-weight:550}
+@media(max-width:1030px){
+ .hero.has-photo .herotxt{width:55%}.hero.has-photo .metrics .flat{padding:0 8px;margin:3px 0}
+ .hero.has-photo .metrics .flat:first-child{padding-left:0}
+}
+@media(max-width:680px){
+ .hero .art-edit{top:9px;right:9px}
+ .hero:not(.has-photo):not(.has-patch) .art-edit{font-size:12px;min-height:28px;padding:0 7px}
+ .hero:not(.has-photo):not(.has-patch) .eyebrow{max-width:calc(100% - 88px);min-height:18px}
+ .hero.has-photo{padding-top:clamp(130px,38vw,182px)}
+ .hero.has-photo .hero-art{inset:0 0 auto;height:clamp(128px,37vw,180px)}
+ .hero-photo{mask-image:linear-gradient(0deg,transparent,#000 30%)}
+ .with-photo .hero-patch{left:16%;width:23%;height:60%}
+ .hero.has-photo .herotxt,.hero.has-photo.has-patch .herotxt{width:100%}
+ .hero.has-photo p{max-width:100%}
+ .hero.has-patch:not(.has-photo) .hero-art{inset:25px 6px auto auto;width:92px;height:96px}
+ .hero.has-patch:not(.has-photo) .hero-patch{left:50%;width:80%;height:80%}
+ .hero.has-patch:not(.has-photo) :is(.heroTitle,.eyebrow,p){max-width:calc(100% - 80px)}
+ .hero.has-patch:not(.has-photo) .metrics{margin-top:23px}
+ .art-preview{min-height:90px;padding:10px}.art-caption strong{font-size:14px}
+ .art-preview .hero-photo{mask-image:linear-gradient(90deg,transparent,#000 40%)}
+ .art-preview .with-photo .hero-patch{left:21%;width:24%}
+}
 </style>
 </head>
 <body>
@@ -184,6 +245,14 @@ const icons={"search":"<path d=\"m21 21-4.34-4.34\" />\n  <circle cx=\"11\" cy=\
 const Model=(()=>{
   const uid=()=>crypto.randomUUID?.()||'id'+[...crypto.getRandomValues(new Uint32Array(4))].join('-');
   const fmt='folio-projects-v1';
+  // The register and JSON backups carry the encoded images, so cap their sizes.
+  const artLimits=Object.freeze({photo:512*1024,patch:192*1024});
+  function validImage(src,limit){
+    if(typeof src!=='string'||src.length>limit)return false;
+    const part=src.slice(src.indexOf(',')+1);
+    return /^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)/.test(src)
+      &&part.length>=32&&part.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(part);
+  }
   const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s./_–—-]/g,'');
   function safeURL(s){
     if(!s)return '';
@@ -208,7 +277,7 @@ const Model=(()=>{
     return {id:uid(),code,title,kind,scope:'',note:'',author:'',ntrs:'',events:[],
       versions:[{id:uid(),label,url,date,body:'',source:'',basis:'',file:'',filename:''}]};
   }
-  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,d.abstract,d.excerpt,d.projectIndex?.role,d.projectIndex?.proof,...(d.projectNames||[]),...(d.funding||[]),...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
+  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,d.abstract,d.bibliography,d.excerpt,d.projectIndex?.role,d.projectIndex?.proof,...(d.projectNames||[]),...(d.funding||[]),...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
   const roles=['관련 자료','소속 연구','비교·참조'];
   function indexDocument(project,source,existingId,entry){
     let d=project.docs.find(item=>item.id===existingId);
@@ -240,6 +309,13 @@ const Model=(()=>{
     ids(data.projects);
     for(const p of data.projects){
       fields(p,'name program org summary'); ok(p.name.trim(),'프로젝트명을 입력하세요.');
+      if(p.artwork!==undefined){
+        const a=p.artwork;
+        ok(a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).every(k=>['photo','patch','position'].includes(k)),'프로젝트 이미지 설정을 확인하세요.');
+        for(const key of Object.keys(artLimits))if(a[key]!==undefined)
+          ok(validImage(a[key],artLimits[key]),'프로젝트 이미지의 형식이나 용량을 확인하세요.');
+        if(a.position!==undefined)ok(Number.isInteger(a.position)&&a.position>=0&&a.position<=100,'사진 위치를 확인하세요.');
+      }
       const ds=ids(p.docs), ss=ids(p.stages);ids(p.edges);
       for(const s of p.stages){
         fields(s,'title code date target note source state'); ok(s.title.trim()&&s.code.trim(),'단계명과 약어가 필요합니다.');links(s);date(s.date);
@@ -247,6 +323,7 @@ const Model=(()=>{
       for(const d of p.docs){
         fields(d,'title code kind scope author note ntrs');ok(d.title.trim(),'문서 제목이 필요합니다.');
         if(d.abstract!==undefined)fields(d,'abstract');
+        if(d.bibliography!==undefined)fields(d,'bibliography');
         if(d.excerpt!==undefined)fields(d,'excerpt');
         if(d.funding!==undefined)ok(Array.isArray(d.funding)&&d.funding.length<=40&&d.funding.every(f=>typeof f==='string'&&f.length<=200));
         if(d.projectNames!==undefined)ok(Array.isArray(d.projectNames)&&d.projectNames.length<=20&&d.projectNames.every(f=>typeof f==='string'&&f.trim()&&f.length<=100));
@@ -291,7 +368,7 @@ const Model=(()=>{
       return {id:uid(),title:d.title,type:d.kind||'기술문헌',group:v.body?'doc':'ref',kind:'REF',url:v.url,author:d.author,year:v.date.slice(0,4),ident:d.code,collection:p.name,tags:d.scope,note:[v.label,d.note,v.body].filter(Boolean).join('\n').slice(0,20000),created:now,updated:now};
     })};
   }
-  return {uid,fmt,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio,roles,indexDocument};
+  return {uid,fmt,artLimits,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio,roles,indexDocument};
 })();
 if(typeof module!=='undefined')module.exports=Model;
 
@@ -305,7 +382,7 @@ const Discovery = (() => {
   const key = s => stable(s).replace(/[\s_-]/g,'');
   const compact = s => (s || '').normalize('NFKC').replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const idOf = s => String(s || '').trim().match(/^(?:(?:NTRS\s*(?:ID\s*)?[:#-]?\s*)|(?:https?:\/\/ntrs\.nasa\.gov\/(?:api\/)?citations\/))?(\d{10,12})(?:\/?(?:[?#].*)?|\/downloads\/[^?\s]+(?:\?.*)?)$/i)?.[1] || '';
+  const idOf = s => String(s || '').trim().match(/^(?:(?:NTRS\s*(?:ID\s*)?[:#-]?\s*)|(?:https?:\/\/ntrs\.nasa\.gov\/(?:api\/)?citations\/))?(\d{10,16})(?:\/?(?:[?#].*)?|\/downloads\/[^?\s]+(?:\?.*)?)$/i)?.[1] || '';
   const nasaURL = id => 'https://ntrs.nasa.gov/citations/'+id;
   const ntrs = d => idOf(d.ntrs) || idOf(d.code) || d.versions.map(v=>idOf(v.url)).find(Boolean) || '';
   const catalog = [
@@ -735,7 +812,9 @@ const IO=(()=>{
   let conn,volatile=false,memory=null;
   async function post(path,body={}){
     let r;try{r=await fetch('/'+path,{method:'POST',headers:{'x-projects':'1'},body:body instanceof Blob?body:JSON.stringify(body)})}catch{throw Error('로컬 서버에 연결할 수 없습니다. 실행 창을 확인하세요.')}
-    const data=await r.json();if(!r.ok)throw Error(data.error||'요청이 실패했습니다.');return data;
+    const data=await r.json();
+    if(!r.ok)throw Object.assign(Error(data.error||'요청이 실패했습니다.'),{retryAfter:data.retryAfter});
+    return data;
   }
   function db(){
     return new Promise((res,rej)=>{
@@ -798,6 +877,7 @@ function citationDoc(x){
  const d=Model.record(x.code,x.title,({CONFERENCE_PAPER:'학회논문',PRESENTATION:'발표자료',EXTENDED_ABSTRACT:'발표 초록',SPECIAL_PUBLICATION:'특별 간행물'})[x.type]||'기술보고서',x.pdf?url:'',x.date);
  d.author=x.author||'';d.ntrs=x.id;d.abstract=x.abstract||'';d.funding=x.funding||[];
  d.projectNames=x.projectNames||[];
+ if(x.bibliography)d.bibliography=x.bibliography;
  if(x.excerpt)d.excerpt=x.excerpt;
  Object.assign(d.versions[0],{source:url,basis:'NASA STI · NTRS '+x.id+(x.pdf?'':' · PDF 제공 여부 미확인')});
  return d;
@@ -911,7 +991,7 @@ function finderView(){
  ${registered.map(({project:t,doc:r})=>`<article class="lookup-box saved">
  <div class="sectiontitle"><b>${E(t.name)}</b><span class="tag">${E(r.projectIndex?.role||'대장 등록')}</span></div>
  ${muted(r.projectIndex?.proof||'등록만으로 소속이 확인되지는 않습니다.')}
- <div class="actions"><button type="button" class="tiny" data-a="open-index" data-id="${t.id}" data-doc="${r.id}">문서 열기</button>${btn('find-existing',r.projectIndex?'색인 편집':'근거 기록','pencil','tiny flat',t.id)}</div>
+ <div class="actions"><button type="button" class="tiny" data-a="open-index" data-id="${t.id}" data-doc="${r.id}">문서 열기</button>${btn('collect','관련 문서 수집','download','tiny',t.id)}${btn('find-existing',r.projectIndex?'색인 편집':'근거 기록','pencil','tiny flat',t.id)}</div>
  </article>`).join('')||muted('일치하는 문서가 대장에 없습니다.')}`;
  function card(h,i){
    const side=i>=ranked.length;
@@ -1012,12 +1092,468 @@ async function finderAction(a,id,b){
 
 </script>
 <script>
+'use strict';
+const Artwork=(()=>{
+  const labels={photo:'대표 사진',patch:'미션 패치'};
+  async function prepare(file,key){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('JPG, PNG 또는 WebP 이미지를 선택하세요.');
+    if(!file.size||file.size>15*1024*1024)throw Error('15 MB 이하의 이미지 파일을 선택하세요.');
+    let img;
+    try{img=await createImageBitmap(file)}catch{throw Error('이미지를 읽을 수 없습니다. 다른 파일을 선택하세요.')}
+    try{
+      if(!img.width||!img.height||img.width*img.height>48000000)throw Error('4,800만 화소 이하의 사진을 선택하세요.');
+      const patch=key==='patch',canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');
+      let scale=Math.min(1,(patch?512:1600)/Math.max(img.width,img.height));
+      for(let i=0;i<8;i++,scale*=.8){
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        // Canvas re-encoding drops EXIF data and preserves transparent patch edges.
+        let src=canvas.toDataURL('image/webp',patch ? .96 : .87);
+        if(!patch&&src.startsWith('data:image/png'))src=canvas.toDataURL('image/jpeg',.87);
+        if(src.startsWith('data:image/')&&src.length<=Model.artLimits[key])return src;
+      }
+      throw Error('저장할 수 있도록 이미지 크기를 줄인 뒤 다시 선택하세요.');
+    }finally{img.close()}
+  }
+  function visual(a={}){
+    if(!a.photo&&!a.patch)return globe();
+    return `<div class="hero-art${a.photo?' with-photo':''}">
+      ${a.photo?`<img class="hero-photo" alt="대표 사진" src="${E(a.photo)}" style="object-position:50% ${a.position??50}%">`:''}
+      ${a.patch?`<img class="hero-patch" alt="미션 패치" src="${E(a.patch)}">`:''}</div>`;
+  }
+  function panel(){
+    return `<div class="art-panel">
+      <div class="art-preview"><div class="art-demo"></div><div class="art-caption"><small>PROJECT</small><strong></strong></div></div>
+      <div class="art-controls">${Object.entries(labels).map(([k,label])=>`<div class="art-row">
+        ${ic(k==='photo'?'picture':'badge')}<b>${label}</b>
+        <input type="file" id="art-${k}" aria-label="${label} 파일" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button" class="tiny" data-pick="${k}"></button>
+        <button type="button" class="tiny flat danger" data-clear="${k}" aria-label="${label} 제거" hidden>제거</button>
+      </div>`).join('')}</div>
+      <div class="art-position" hidden><label><span>사진 세로 위치</span>위<input type="range" min="0" max="100" value="50" aria-label="사진 세로 위치">아래</label></div>
+      <div class="muted" role="status">JPG, PNG, WebP · 각 15 MB 이하 · 두 이미지를 함께 표시할 수 있습니다.</div>
+    </div>`;
+  }
+  function bind(project){
+    const box=$('.art-panel',modal),form=box.closest('form'),title=form.elements.namedItem('name');
+    const draft={...project.artwork},pos=$('input[type=range]',box),status=$('[role=status]',box),hint=status.textContent;
+    const submit=$('footer .primary',form);
+    let busy=false;
+    function caption(){$('.art-caption strong',box).textContent=title?.value.trim()||project.name||'새 프로젝트'}
+    function redraw(){
+      $('.art-demo',box).innerHTML=visual(draft);
+      $('.art-position',box).hidden=!draft.photo;
+      pos.value=draft.position??50;
+      for(const k in labels){
+        const pick=$('[data-pick="'+k+'"]',box);
+        pick.textContent=draft[k]?'변경':'추가';
+        pick.setAttribute('aria-label',labels[k]+' '+pick.textContent);
+        $('[data-clear="'+k+'"]',box).hidden=!draft[k];
+      }
+    }
+    function lock(on){
+      busy=submit.disabled=on;
+      for(const b of $$('button,input',box))b.disabled=on;
+      status.textContent=on?'이미지를 준비하고 있습니다.':hint;
+    }
+    title?.addEventListener('input',caption);
+    pos.oninput=()=>{draft.position=Number(pos.value);$('.hero-photo',box).style.objectPosition='50% '+pos.value+'%'};
+    for(const k in labels){
+      const file=$('#art-'+k,box);
+      $('[data-pick="'+k+'"]',box).onclick=()=>file.click();
+      $('[data-clear="'+k+'"]',box).onclick=()=>{
+        delete draft[k];if(k==='photo')delete draft.position;
+        $('#error',form).hidden=true;redraw();
+      };
+      file.onchange=async()=>{
+        const selected=file.files[0];file.value='';
+        if(!selected||busy)return;
+        lock(true);$('#error',form).hidden=true;
+        try{
+          draft[k]=await prepare(selected,k);
+          if(k==='photo')draft.position=50;
+          redraw();
+        }catch(e){if(box.isConnected&&modal.open)fail(e)}
+        finally{lock(false)}
+      };
+    }
+    caption();redraw();
+    return project=>{
+      if(busy)throw Error('이미지를 준비하고 있습니다.');
+      if(draft.photo||draft.patch)project.artwork={...draft};
+      else delete project.artwork;
+    };
+  }
+  function edit(){
+    show('프로젝트 이미지',panel(),'저장',()=>commit(apply,'프로젝트 이미지를 저장했습니다.'),'wide');
+    const apply=bind(p);
+  }
+  return {panel,bind,visual,edit};
+})();
+
+</script>
+<script>
+'use strict';
+// One step consumes one search page or one public text. The cursor advances
+// only after a successful response, so a retry cannot skip a failed page.
+const Harvest=(()=>{
+  const D=typeof module!=='undefined'?require('./discovery.js'):Discovery;
+  function terms(input){
+    const seen=new Set(),list=[];
+    for(const raw of input.split(/\r?\n/)){
+      const s=raw.replace(/"/g,'').trim().replace(/\s+/g,' ');
+      if(!s||seen.has(s.toLowerCase()))continue;
+      if(s.length>278)throw Error('검색어 한 줄은 278자까지 가능합니다.');
+      seen.add(s.toLowerCase());list.push(s);
+    }
+    if(!list.length)throw Error('프로젝트명 또는 별칭을 입력하세요.');
+    return list;
+  }
+  function existing(project){
+    const ids=new Set(),legacy={docs:[]};
+    for(const doc of project.docs){
+      const id=D.ntrs(doc);
+      if(id)ids.add(id);else legacy.docs.push(doc);
+    }
+    return item=>ids.has(item.id)||!!(legacy.docs.length&&D.find(legacy,{
+      ntrs:item.id,code:item.code,title:item.title,versions:[{url:D.nasaURL(item.id)}]
+    }));
+  }
+  function classify(project,item,fulltext=''){
+    const doc={...item,ntrs:item.id,versions:[]};
+    const hits=D.candidates(doc,[project],fulltext);
+    const target=h=>h.targets.includes(project.id);
+    const primary=hits.ranked.find(target),hit=primary||hits.references.find(target);
+    const evidence=hit?.evidence[0];
+    const conflict=primary?.evidence.find(e=>['소속 부정','탑재 제외'].includes(e.relation));
+    if(conflict)return {group:'review',proof:'근거 충돌 · '+conflict.label+' — '+conflict.excerpt};
+    // Short aliases can refer to unrelated instruments, missions or processes.
+    if(primary&&/^[A-Z]{2,4}$/.test(evidence.match)){
+      const content=D.key([item.title,item.abstract,...(item.projectNames||[]),fulltext].join(' '));
+      const spellings=[hit.name,...D.relatedTerms(hit.name)].filter(n=>n.length>4);
+      if(!spellings.some(n=>content.includes(D.key(n))))
+        return {group:'review',proof:'약칭만 일치 · '+evidence.label+' — '+evidence.excerpt};
+    }
+    // A name in an abstract, a body citation or an instrument name alone
+    // is too weak for automatic registration. Keep those hits for review.
+    const direct=primary?.evidence.find(e=>{
+      if(e.label==='NTRS 과제명')return true;
+      if(e.relation&&!['지원 명시','탑재·관측'].includes(e.relation))return false;
+      if(e.label==='제목'||e.relation==='지원 명시'||e.relation==='탑재·관측')return true;
+      if(!['초록','NTRS 본문'].includes(e.label)||!e.match||e.offset<0)return false;
+      const before=e.excerpt.slice(0,e.offset),after=e.excerpt.slice(e.offset+e.match.length);
+      return /\b(?:developed|designed|created|conducted|performed|built|produced|prepared|tested|measured|demonstrated|validated) (?:for|under|within|by|as part of)(?: the)?(?: NASA)? $/i.test(before)
+        ||/^\s*(?:\([A-Za-z0-9 -]{2,16}\)\s*)?(?:project|program(?:me)?|mission)\b/i.test(after)
+        ||/^\s*(?:프로젝트|사업|임무)(?:에서|의|을|를|에|으로)/.test(after);
+    });
+    const best=direct||evidence;
+    return {group:direct?'direct':primary?'review':hit?'mention':'review',
+      proof:hit?(best.relation||hit.relation)+' · '+best.label+' — '+best.excerpt:'검색어만 일치 · 프로젝트와의 관계를 확인하세요.'};
+  }
+  const day=ms=>new Date(ms).toISOString().slice(0,10);
+  function split(range){
+    const low=Date.parse(range.start||'1800-01-01'),high=Date.parse(range.end||'2200-12-31');
+    if(low>=high)return [];
+    const mid=Math.floor((low+high)/172800000)*86400000;
+    return [{start:range.start,end:day(mid),from:0},{start:day(mid+86400000),end:range.end,from:0}];
+  }
+  class Job{
+    constructor(project,config){
+      this.project={id:project.id,name:project.name,docs:[]};
+      this.terms=terms(config.terms);
+      const {start='',end=''}=config;
+      if([start,end].some(y=>y&&!/^[1-9]\d{3}$/.test(y))||(start&&end&&start>end))throw Error('발행 연도 범위를 확인하세요.');
+      this.config={terms:this.terms.join('\n'),start,end,includeText:!!config.includeText,auto:config.auto!==false};
+      this.queue=this.terms.map(term=>({term,start:start&&start+'-01-01',end:end&&end+'-12-31',from:0}));
+      this.rows=new Map();this.warnings=new Set();this.scanned=0;this.duplicates=0;
+      this.texts=[];this.processed=0;this.read=0;this.done=false;
+      this.expected=new Map();this.unique=new Map();
+    }
+    insert(item,term){
+      const row=this.rows.get(item.id);
+      if(row){
+        if(row.terms.includes(term))return;
+        row.terms.push(term);
+      }else this.rows.set(item.id,{item,terms:[term],...classify(this.project,item)});
+      this.unique.set(term,(this.unique.get(term)||0)+1);
+    }
+    async step(request){
+      if(this.done)return;
+      if(this.queue.length){
+        const range=this.queue[0],{term,start,end,from}=range;
+        const r=await request({q:'"'+term+'"',start,end,from,collect:true});
+        if(!Number.isInteger(r.total)||r.total<0||!Array.isArray(r.items)||r.items.some(x=>!D.idOf(x.id)))
+          throw Error('NTRS 응답의 문서 식별번호 또는 건수를 확인할 수 없습니다.');
+        if(!this.expected.has(term))this.expected.set(term,r.total);
+        if(range.total!==undefined&&range.total!==r.total)this.warnings.add(term+' 검색 중 결과 수가 바뀌었습니다.');
+        range.total=r.total;
+        // A wide query can exceed the NTRS offset window. Visit disjoint
+        // publication dates and keep any undated hits from the parent page.
+        if(!from&&(r.total>10000||r.estimate&&r.total>=10000)){
+          const halves=split(range);
+          if(halves.length){
+            for(const item of r.items)this.insert(item,term);
+            this.queue.splice(0,1,...halves.map(h=>({...h,term})));
+            this.warnings.add(term+' 검색은 발행일로 나누어 수집했습니다. 날짜 미상 자료가 빠질 수 있습니다.');
+            return;
+          }
+          this.warnings.add(term+' 검색의 하루 결과가 조회 한도를 넘었습니다. 검색어를 좁혀 주세요.');
+        }else if(r.estimate)this.warnings.add(term+' 검색 건수는 추정치입니다.');
+        if(!r.items.length&&from<r.total)throw Error('NTRS가 빈 페이지를 반환했습니다. 이어서 다시 시도하세요.');
+        for(const item of r.items){
+          if(this.rows.has(item.id))this.duplicates++;
+          this.insert(item,term);
+        }
+        this.scanned+=r.items.length;range.from+=r.items.length;
+        if(range.from>=r.total||range.from>=10000){
+          this.queue.shift();
+          if(this.queue[0]?.term!==term&&(this.unique.get(term)||0)!==this.expected.get(term))
+            this.warnings.add(term+' 검색의 고유 문서 수가 NTRS 집계와 다릅니다. 결과가 일부 누락됐을 수 있습니다.');
+        }
+        if(!this.queue.length&&this.config.includeText)
+          this.texts=[...this.rows.values()].filter(row=>row.item.textAvailable);
+      }else{
+        const row=this.texts[this.processed];
+        const r=await request({q:row.item.id,includeText:true});
+        if(r.fulltext&&r.items?.[0]?.id===row.item.id){
+          Object.assign(row,classify(this.project,row.item,r.fulltext));
+          row.text=r.notice||'공개 본문 대조';this.read++;
+        }else row.text=r.notice||'본문 미확보 · 서지정보만 사용';
+        this.processed++;
+      }
+      this.done=!this.queue.length&&this.processed>=this.texts.length;
+    }
+    automatic(project){
+      const exists=existing(project),selection=new Set();
+      if(this.config.auto&&!this.queue.length)for(const row of this.rows.values()){
+        if(row.group==='direct'&&!exists(row.item))selection.add(row.item.id);
+      }
+      return selection;
+    }
+    register(project,selection,convert,date,automatic=false){
+      if(project.id!==this.project.id||project.name!==this.project.name)throw Error('수집 대상 프로젝트를 다시 확인하세요.');
+      const exists=existing(project),docs=[];
+      for(const row of this.rows.values()){
+        if(!selection.has(row.item.id)||exists(row.item)||(automatic&&row.group!=='direct'))continue;
+        const d=convert(row.item);
+        d.projectIndex={role:row.group==='mention'?'비교·참조':'관련 자료',
+          proof:(automatic?'자동 수집 · ':'')+row.proof+' (NTRS 검색어 · '+row.terms.join(' / ')+')',source:D.nasaURL(row.item.id),date};
+        docs.push(d);
+      }
+      project.docs=docs.concat(project.docs);
+      return docs.length;
+    }
+  }
+  return {terms,existing,Job};
+})();
+if(typeof module!=='undefined')module.exports=Harvest;
+
+</script>
+<script>
+'use strict';
+const Collect=(()=>{
+  // Work stays with the selected project in this tab. Only reviewed documents
+  // are committed to the register. Do not send the project object to NASA.
+  const jobs=new Map(),size=20;
+  const labels={direct:'직접 관련',mention:'비교·참조 등',review:'추가 확인',saved:'등록됨'};
+  const num=n=>n.toLocaleString('ko');
+  function current(){
+    const state=jobs.get(p.id);
+    return state?.job.project.name===p.name?state:null;
+  }
+  function refresh(state){
+    if(view==='collect'&&current()===state)renderBody();
+  }
+  function invalidate(){
+    for(const [id,state] of jobs){
+      if(!data.projects.some(t=>t.id===id&&t.name===state.job.project.name)){
+        clearTimeout(state.timer);state.stop=true;jobs.delete(id);
+      }else state.cache=null;
+    }
+  }
+  function form(state){
+    const c=state?.job.config||{terms:[p.name,...Discovery.relatedTerms(p.name)].join('\n')};
+    return `<div class="lookup-layout"><form id="collectForm" class="lookup-box">
+      <div class="lookup-title">${ic('search')}<h2>수집 범위</h2></div>
+      ${area('프로젝트명과 추가 검색어 · 한 줄에 한 구문','terms',c.terms,4)}
+      ${pair(field('발행 시작 연도','start',c.start,'inputmode="numeric" maxlength="4" placeholder="제한 없음"'),field('종료 연도','end',c.end,'inputmode="numeric" maxlength="4" placeholder="제한 없음"'))}
+      ${check('공개 본문도 대조', 'includeText',c.includeText)}
+      ${muted('NASA가 공개한 텍스트가 있을 때 문서별로 앞 12만 자까지 확인합니다. 많은 문서는 수 시간이 걸릴 수 있습니다.')}
+      ${check('직접 관련 문서 자동 등록','auto',c.auto!==false)}
+      ${muted('제목·과제명 일치, 연구 지원 등 구체적인 근거가 있는 문서를 관련 자료로 추가합니다. 단순 언급과 약칭만 일치한 문서는 검토 목록에 남깁니다.')}
+      <button type="submit" class="primary lookup-run">${ic('download')}전체 결과 수집</button>
+      ${state?btn('collect-back','기존 결과로 돌아가기','','flat lookup-run'):''}
+      </form><div class="lookup-demo"><div class="eyebrow">NASA STI  /  NTRS</div>
+      <h2>${E(p.name)}</h2>
+      <p>각 구문의 검색 결과를 마지막 페이지까지 읽고 NTRS 번호로 합칩니다. 약칭, 이전 명칭, 장비명도 추가해 보세요.</p>
+      <p>자동 등록한 문서는 ‘등록됨’에서 근거를 확인할 수 있습니다. 남은 자료는 검토한 뒤 개별 또는 일괄 등록하세요. 대장에 있는 문서는 유지합니다.</p>
+      <div class="lookup-clue">검색어와 연도, 본문 조회용 문서 번호가 NASA에 전송됩니다. 등록 전 결과는 이 탭에서만 유지됩니다.</div>
+      ${ext('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI Compliance and Distribution Services','lnk')}</div></div>`;
+  }
+  function status(state){
+    const j=state.job,r=j.queue[0];
+    const stage=r?`${r.term}  ·  ${num(r.from)} / ${r.total===undefined?'…':num(r.total)}건`
+      :j.config.includeText?`공개 본문  ${num(j.processed)} / ${num(j.texts.length)}건 대조 시도  ·  ${num(j.read)}건 판독`:'서지정보 및 초록 대조';
+    const title=state.registering?'자동 등록 중':j.done?j.warnings.size?'수집 종료 · 범위 확인 필요':'수집 완료':state.timer?'요청 대기':state.running?state.stop?'현재 요청 후 중지':'수집 중':'일시 정지';
+    const actions=state.running||state.timer?btn('collect-pause','일시 정지'):(!j.done?btn('collect-resume','이어서 수집','download','primary'):'')+btn('collect-edit','검색 조건 수정','pencil');
+    return `<section class="lookup-box collect-state" aria-live="polite">
+      <div class="sectiontitle"><h2>${title}</h2><span class="spacer"></span>${actions}</div>
+      <strong>${num(j.rows.size)}건</strong> <span>고유 문서</span> · 중복 ${num(j.duplicates)}건
+      ${j.config.auto?`<b class="blue"> · 자동 등록 ${num(state.added)}건</b>`:''}
+      ${muted(stage)}${!j.done?`<progress aria-label="현재 검색 또는 본문 대조" ${r&&!r.total?'':`value="${r?r.from:j.processed}" max="${r?r.total:j.texts.length||1}"`}></progress>`:''}
+      ${muted(j.terms.map(t=>t+' '+num(j.unique.get(t)||0)+'건').join('  /  '))}
+      ${state.error?`<div role="alert" class="lookup-alert">${E(state.error)}</div>`:''}
+      ${[...j.warnings].map(w=>`<div class="lookup-alert">${E(w)}</div>`).join('')}
+      </section>`;
+  }
+  function rowsFor(state){
+    if(state.cache)return state.cache;
+    const exists=Harvest.existing(p),all=[...state.job.rows.values()];
+    const groups={all:[],direct:[],mention:[],review:[],saved:[]};
+    for(const row of all){
+      row.saved=exists(row.item);
+      if(row.saved){groups.saved.push(row);state.selected.delete(row.item.id)}
+      else{groups.all.push(row);groups[row.group].push(row)}
+    }
+    state.cache=groups;
+    return groups;
+  }
+  function lineItem(row,state){
+    const x=row.item;
+    return `<article class="collect-item">
+      <input type="checkbox" aria-label="${E(x.title)} 선택" name="collectPick" value="${E(x.id)}" ${row.saved?'disabled checked':state.selected.has(x.id)?'checked':''}>
+      <div><div class="collect-meta"><span class="tag">${labels[row.group]}</span>${date(x.date)} · ${E(x.code)} · ${ext(Discovery.nasaURL(x.id),'NTRS '+x.id,'lnk')}</div>
+      <h3>${E(x.title)}</h3>
+      <div class="collect-proof">${E(row.proof)}</div>
+      <details><summary>서지정보 및 초록</summary>
+      ${muted([x.author,x.type,(x.projectNames||[]).join(' / '),'검색어 · '+row.terms.join(' / '),row.text].filter(Boolean).join(' · '))}
+      ${x.bibliography?`<p>${E(x.bibliography)}</p>`:''}
+      <p>${E(x.abstract||'공개 초록이 없습니다.')}</p></details>
+      ${row.saved?btn('collect-detail','등록 문서 열기','file-text','tiny',x.id):''}</div></article>`;
+  }
+  const saveLabel=s=>'선택 '+num(s.selected.size)+'건 등록';
+  function results(state){
+    if(!state.job.rows.size)return state.job.done?empty('일치하는 NTRS 자료가 없습니다.','검색어 또는 발행 연도를 바꿔 보세요.'):'';
+    const groups=rowsFor(state),rows=groups[state.group],pages=Math.max(1,Math.ceil(rows.length/size));
+    state.page=Math.min(pages-1,Math.max(0,state.page));
+    const from=state.page*size;
+    const pager=`<div class="collect-pages">${state.page?btn('collect-prev','이전','','tiny'):''}${state.page+1} / ${pages}${state.page+1<pages?btn('collect-next','다음','','tiny'):''}</div>`;
+    return `<section id="collected">
+      <div class="sectiontitle"><h2>수집 문서 검토</h2><div class="spacer"></div>${btn('collect-export','결과 JSON','download','tiny')}${btn('nav','문서 대장','files','tiny','docs')}</div>
+      <div class="actions">${Object.entries({all:'미등록 전체',...labels}).map(([k,v])=>btn('collect-filter',v+' '+num(groups[k].length),'',state.group===k?'tiny primary':'tiny',k)).join('')}</div>
+      ${muted('분류는 검토용입니다. 선택은 다른 페이지와 분류에서도 유지됩니다. 등록 전 결과는 새로고침하면 사라집니다.')}
+      <div class="actions collect-picks">${rows.length&&state.group!=='saved'?btn('collect-all','이 분류 전체 선택 ('+num(rows.length)+')','','tiny'):''}${btn('collect-none','선택 해제','','tiny flat')}
+      ${btn('collect-save',saveLabel(state),'plus','primary')}<div class="spacer"></div>${pager}</div>
+      ${rows.slice(from,from+size).map(row=>lineItem(row,state)).join('')||muted('이 분류에 표시할 문서가 없습니다.')}
+      ${pages>1?pager:''}</section>`;
+  }
+  function screen(){
+    const head=hd('프로젝트 문서 수집','공개 NTRS 자료를 검색하고 관련 근거를 문서 대장에 기록합니다.');
+    if(!IO.local)return head+empty('NTRS 전체 수집은 실행판에서 사용할 수 있습니다.','ZIP을 풀고 Windows에서 Start.cmd, macOS에서 sh Start.command로 실행하세요. 프로젝트는 JSON 백업으로 옮길 수 있습니다.',ext('https://github.com/PsoJ315/Folio-Projects/archive/refs/heads/main.zip','실행판 ZIP 받기','lnk')+btn('backup','프로젝트 백업','database'));
+    const state=current();
+    return head+(!state||state.editing?form(state):status(state)+(state.running?muted('다른 화면을 사용해도 계속됩니다. 검토하려면 일시 정지하세요. 수집 중에는 탭을 닫거나 새로고침하지 마세요.'):results(state)));
+  }
+  async function registerDirect(state){
+    const j=state.job;
+    const target=data.projects.find(t=>t.id===j.project.id&&t.name===j.project.name);
+    if(!target||jobs.get(target.id)!==state)return;
+    const selection=j.automatic(target);
+    for(const id of state.registered)selection.delete(id);
+    if(!selection.size)return;
+    state.registering=true;refresh(state);
+    try{
+      let count=0;
+      await commit((_,next)=>{
+        const dest=next.projects.find(t=>t.id===target.id);
+        count=j.register(dest,selection,citationDoc,today(),true);
+      },'',null,target.id);
+      state.added+=count;
+      for(const id of selection)state.registered.add(id);
+    }catch(e){
+      j.warnings.add('자동 등록을 마치지 못했습니다. '+e.message+' 미등록 문서를 확인하세요.');
+    }finally{state.registering=false}
+  }
+  async function run(state){
+    if(state.running||state.job.done)return;
+    state.stop=false;state.running=true;state.error='';refresh(state);
+    try{
+      while(!state.stop&&!state.job.done){
+        const wasSearch=state.job.queue.length>0;
+        await state.job.step(body=>IO.post('search',body));
+        state.cache=null;
+        if(state.job.config.auto&&!state.job.queue.length&&(wasSearch||state.job.done))await registerDirect(state);
+        if(!state.job.done)refresh(state);
+      }
+    }catch(e){
+      state.error=e.message;
+      if(e.retryAfter&&!state.stop){
+        const delay=Math.min(2147483647,e.retryAfter*1000);
+        state.error+=' '+new Date(Date.now()+delay).toLocaleTimeString('ko')+'에 자동으로 재개합니다.';
+        state.timer=setTimeout(()=>{state.timer=null;run(state)},delay);
+      }
+    }finally{state.running=false;refresh(state)}
+  }
+  function start(f){
+    if(!IO.local)return;
+    const before=current();
+    if(before?.running||before?.timer)return;
+    const job=new Harvest.Job(p,{...f,auto:!!f.auto});
+    if(before?.job.rows.size&&!confirm('기존 수집 결과를 새 검색으로 교체할까요? 대장에 등록한 문서는 유지됩니다.'))return;
+    const state={job,selected:new Set(),registered:new Set(),added:0,group:'all',page:0};
+    jobs.set(p.id,state);return run(state);
+  }
+  function pick(input){
+    const state=current();if(!state)return;
+    if(input.checked)state.selected.add(input.value);else state.selected.delete(input.value);
+    const button=$('[data-a="collect-save"]');
+    button.lastChild.textContent=saveLabel(state);
+  }
+  async function action(a,id){
+    const state=current();if(!state)return;
+    switch(a){
+      case 'collect-edit':state.editing=true;break;
+      case 'collect-back':state.editing=false;break;
+      case 'collect-resume':return run(state);
+      case 'collect-pause':state.stop=true;clearTimeout(state.timer);state.timer=null;state.error='';break;
+      case 'collect-filter':state.group=id;state.page=0;break;
+      case 'collect-detail':{
+        const d=Discovery.find(p,citationDoc(state.job.rows.get(id).item));
+        if(d)return detail(d.id);
+        break;
+      }
+      case 'collect-prev':state.page--;break;
+      case 'collect-next':state.page++;break;
+      case 'collect-all':for(const row of rowsFor(state)[state.group])if(!row.saved)state.selected.add(row.item.id);break;
+      case 'collect-none':state.selected.clear();break;
+      case 'collect-export':return download('NTRS-'+today()+'.json',{source:'NASA STI Compliance and Distribution Services',project:p.name,query:state.job.config,finished:state.job.done,warnings:[...state.job.warnings],results:[...state.job.rows.values()]});
+      case 'collect-save':{
+        if(!state.selected.size)return tip('등록할 문서를 선택하세요.');
+        if(!confirm(p.name+'에 선택한 '+num(state.selected.size)+'건을 등록할까요? 기존 문서는 유지되며 비교·참조 분류 외에는 관련 자료로 기록됩니다.'))return;
+        const count=state.selected.size;
+        return commit(x=>{state.job.register(x,state.selected,citationDoc,today())},num(count)+'건을 등록했습니다.',()=>{
+          state.selected.clear();state.page=0;state.group='saved';refresh(state);
+        });
+      }
+    }
+    refresh(state);
+    if(a==='collect-prev'||a==='collect-next')$('#collected')?.scrollIntoView({block:'start'});
+  }
+  return {screen,action,start,pick,invalidate};
+})();
+
+</script>
+<script>
 
 'use strict';
 const $=(s,dom=document)=>dom.querySelector(s), $$=(s,dom=document)=>[...dom.querySelectorAll(s)];
 const E=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 const {uid,byDate,versions,latest,missing,hasContent,safeURL}=Model;
 const extras={
+  picture:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 4-5 4 4"/>',
+  badge:'<path d="M12 2 21 6v6q0 6-9 10-9-4-9-10V6z"/><path d="m8 14 4-7 4 7-4-2z"/>',
   orbit:'<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="4" transform="rotate(-35 12 12)"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   network:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>',
@@ -1033,24 +1569,30 @@ const opts=(a,v)=>a.map(x=>{const [k,l]=Array.isArray(x)?x:[x,x];return `<option
 const labelV=v=>v?.label||'판본 미기재',stages=()=>[...p.stages].sort(byDate);
 const doc=id=>p.docs.find(d=>d.id===id),step=id=>p.stages.find(s=>s.id===id);
 const modal=$('#modal'),main=$('main');
-const views={home:'프로젝트 개요',docs:'문서 대장',timeline:'개발 연표',graph:'문서 관계',gaps:'원문 미확보',nasa:'NTRS 검색',finder:'프로젝트 역검색'};
+const views={home:'프로젝트 개요',docs:'문서 대장',timeline:'개발 연표',graph:'문서 관계',gaps:'원문 미확보',nasa:'NTRS 검색',finder:'프로젝트 역검색',collect:'프로젝트 문서 수집'};
 const kinds=['요구사항','운용개념서','SE 관리계획','인터페이스','설계 문서','검토 기록','의사결정 기록','검증 계획','시험 보고서','분석 보고서','기술보고서','학회논문','발표 초록','연구 노트','기타'];
 const templates={'요구사항':'요구사항 ID\n\n상위 요구사항과 근거\n\n요구사항 본문\n\n검증 방법 및 합격 기준\n','의사결정 기록':'결정할 문제\n\n검토한 대안\n\n결정과 근거\n\n영향받는 문서와 후속 조치\n','검토 기록':'검토 목적\n\n검토 대상과 적용 판본\n\n검토 결과\n\n미해결 사항 · 담당자 · 기한\n','연구 노트':'연구 질문\n\n관찰 및 근거\n\n해석과 한계\n\n후속 조사\n','인터페이스':'연결 대상\n\n교환 항목과 단위\n\n제약 조건\n\n검증 기준\n','검증 계획':'검증 대상 요구사항\n\n방법과 조건\n\n판정 기준\n\n결과 기록 방식\n'};
 let data,p,view='home',stage='',filter='',q='',sort='base',focus='',dialogState={},timeout,activeRev='',remote=null,remoteKey=0,projectMenu=false;
 function tip(t){clearTimeout(timeout);const el=$('#note');el.textContent=t;el.showPopover?.();el.classList.add('show');timeout=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3200)}
 function fail(e){const m=$('#error',modal);if(modal.open&&m){m.textContent=e.message;m.hidden=false;m.scrollIntoView({block:'nearest'})}else tip(e.message)}
 function prefs(){try{localStorage.setItem('folio-project-last',p.id)}catch{}}
-function reset(){stage=filter=q='';sort='base'}
+let recordLimit=100;
+function reset(){recordLimit=100;stage=filter=q='';sort='base'}
 function go(to,id=''){if(to!=='finder'&&finder?.busy)resetFinder();reset();view=to;stage=id;projectMenu=false;document.body.classList.remove('openSide');render();window.scrollTo(0,0)}
 function switchTo(id){resetFinder();p=data.projects.find(x=>x.id===id)||data.projects[0];focus='';remote=null;remoteKey++;prefs();go('home')}
 let saving=false;
-async function commit(edit,msg,after){
+async function commit(edit,msg,after,backgroundProject=''){
   if(saving)throw Error('이전 변경을 저장하고 있습니다.');
   saving=true;
   try{
     const next=structuredClone(data);const x=next.projects.find(t=>t.id===p.id);
-    edit(x,next);next.rev=await IO.save(next);data=next;p=next.projects.find(t=>t.id===p.id)||next.projects[0];
+    edit(x,next);next.rev=await IO.save(next);data=next;Collect.invalidate();p=next.projects.find(t=>t.id===p.id)||next.projects[0];
     if(!step(stage))stage='';if(!doc(focus))focus='';
+    if(backgroundProject){
+      sidebar();
+      if(p.id===backgroundProject&&['home','docs','gaps','collect'].includes(view))renderBody();
+      return;
+    }
     modal.close();render();after?.();tip(IO.volatile?'임시 상태입니다. JSON을 내려받으세요.':msg||'저장했습니다.');
   }finally{saving=false}
 }
@@ -1074,13 +1616,14 @@ const displayLink=(s,label='근거 보기')=>s?ext(s,label,'lnk'):'';
 function mark(){return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7 19 1l10 5-16 6Z" fill="#759afa"/><path d="m3 9 10 5v16L3 24z" fill="#183fbd"/><path d="m15 14 14-6v8l-14 6Z" fill="#2657ed"/><path d="m15 24 8-3v5l-8 4Z" fill="#729dff"/></svg>`}
 function sidebar(){
  const nav=(key,i,n)=>btn('nav',views[key],i,'nav'+(view===key?' on':''),key,n===undefined?'':`<small>${n}</small>`);
+ const projectButton=(t,active)=>`<button type="button" data-a="${active?'switch':'project'}" data-id="${E(t.id)}" class="${active?'switch':'flat'}">${t.artwork?.patch?`<img class="switch-patch" src="${E(t.artwork.patch)}" alt="">`:ic(active?'orbit':'folder')}<span>${E(t.name)}</span>${active?ic('chevrons-up-down',15):t.id===p.id?ic('check',15):''}</button>`;
  $('#side').innerHTML=`<div class="brand">${mark()}Folio <b>Projects</b>${btn('menu','메뉴 닫기','x','mobile sq flat')}</div>
- <div class="switcher">${btn('switch',p.name,'orbit','switch','',ic('chevrons-up-down',15))}
- ${projectMenu?`<div class="floating">${data.projects.map(t=>btn('project',t.name,t.id===p.id?'check':'folder','flat',t.id)).join('')}${btn('newproject','새 프로젝트','plus','flat blue')}</div>`:''}</div>
+ <div class="switcher">${projectButton(p,true)}
+ ${projectMenu?`<div class="floating">${data.projects.map(t=>projectButton(t,false)).join('')}${btn('newproject','새 프로젝트','plus','flat blue')}</div>`:''}</div>
  ${btn('newproject','새 프로젝트','plus','flat newproject')}
  <div class="navlabel">워크스페이스</div>
  ${nav('home','grid')}${nav('docs','files',p.docs.length)}${nav('timeline','route')}${nav('graph','network')}${nav('gaps','file-search',p.docs.filter(d=>d.versions.some(v=>!hasContent(v))).length)}
- <div class="navlabel">문헌 탐색</div>${nav('nasa','search')}${nav('finder','orbit')}
+ <div class="navlabel">문헌 탐색</div>${nav('nasa','search')}${nav('finder','orbit')}${nav('collect','download')}
  <div class="foot">${btn('backup','가져오기 및 백업','database','nav')}${btn('help','사용 안내','circle-help','nav')}
  <div class="storage ${IO.volatile?'warn':''}"><i></i>${IO.volatile?'임시 모드 · 백업 필요':IO.local?'이 PC에 저장':'이 브라우저에 저장'}</div></div>`;
 }
@@ -1110,7 +1653,9 @@ function globe(){
 }
 function hero(){
  const stats=[['files','문서',p.docs.length,'docs'],['route','개발 단계',p.stages.length,'timeline'],['network','문서 관계',p.edges.length,'graph']];
- return `<section class="hero">${globe()}<div class="herotxt"><div class="eyebrow">${E([p.org,p.program].filter(Boolean).join('  /  ')||'PROJECT')}${p.sample?'<small>예제</small>':''}</div>
+ return `<section class="hero${p.artwork?.photo?' has-photo':''}${p.artwork?.patch?' has-patch':''}">${Artwork.visual(p.artwork)}
+ ${p.artwork?.photo||p.artwork?.patch?btn('artwork','프로젝트 이미지 편집','picture','art-edit sq tiny'):btn('artwork','이미지 추가','picture','art-edit tiny')}
+ <div class="herotxt"><div class="eyebrow">${E([p.org,p.program].filter(Boolean).join('  /  ')||'PROJECT')}${p.sample?'<small>예제</small>':''}</div>
  <div class="heroTitle"><h1>${E(p.name)}</h1>${btn('editproject','프로젝트 편집','pencil','sq flat tiny')}</div>
  <p>${E(p.summary||'프로젝트 설명을 추가하고 개발 과정을 기록하세요.')}</p>
  <div class="metrics">${stats.map(([i,t,n,k])=>btn('nav',t,i,'flat',k,`<b>${n}</b>`)).join('')}</div></div></section>`;
@@ -1138,18 +1683,18 @@ function registry(){
  if(sort==='name')rows.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
  const s=step(stage);
  return `<section class="records">
- <div class="sectiontitle"><h2>${q?'검색 결과':view==='gaps'?'미확보 문서':s?E(s.code)+' 관련 문서':'전체 문서'} <span class="count">${rows.length}</span></h2><div class="spacer"></div>
+ <div class="sectiontitle"><h2>${q?'검색 결과':view==='gaps'?'미확보 문서':s?E(s.code)+' 관련 문서':'전체 문서'} <span class="count">${rows.length}</span></h2>${view==='gaps'?'':btn('collect','관련 문서 수집','download','tiny flat blue')}<div class="spacer"></div>
  <div class="filters"><select aria-label="개발 단계 필터" id="stage">${opts([['','전체 단계'],...stages().map(s=>[s.id,s.code+' · '+(s.target||s.title)])],stage)}</select>
  <select aria-label="유형 필터" id="kind">${opts([['','전체 유형'],...[...new Set(p.docs.map(d=>d.kind))]],filter)}</select>
  <select aria-label="정렬" id="sort">${opts([['base','기본 순서'],['date','최신 발행순'],['name','제목순']],sort)}</select></div></div>
  ${s?`<div class="context"><div><b>${E(s.title)} · ${stageDate(s)}</b>${muted('발행일 기준 후보는 적용이 확인된 판본과 구분됩니다.')}</div>${btn('editstage','단계 편집','pencil','tiny',stage)}</div>`:''}
- ${rows.length?`<div class="table"><div class="row th"><span>문서명 / 식별번호</span><span>${view==='gaps'?'미확보 판본':'개발 단계'}</span><span>${s?'당시 판본':'최신 판본'}</span><span>발행일</span><span>${s?'단계 연결':'자료 상태'}</span><span></span></div>${rows.map(d=>{
+ ${rows.length?`<div class="table"><div class="row th"><span>문서명 / 식별번호</span><span>${view==='gaps'?'미확보 판본':'개발 단계'}</span><span>${s?'당시 판본':'최신 판본'}</span><span>발행일</span><span>${s?'단계 연결':'자료 상태'}</span><span></span></div>${rows.slice(0,recordLimit).map(d=>{
   const at=s?Model.at(d,s):null;const missed=versions(d).filter(v=>!hasContent(v));const v=at?at.v:view==='gaps'?missed[0]:latest(d);
   const es=stages().filter(t=>d.events.some(e=>e.id===t.id));
   return `<button class="row" data-a="detail" data-id="${d.id}"><span class="filecell">${docline(d)}</span>
   <span>${view==='gaps'?`${missed.length}개`:es.slice(0,2).map(t=>`<span class="tag" title="${E(t.title)}">${E(t.code)}</span>`).join('')+(es.length>2?`<small>+${es.length-2}</small>`:'')||'—'}</span>
   <span>${E(v?.label||'—')}</span><time>${date(v?.date)}</time><span>${at?`<span class="hint">${E(at.mode)}</span>`:status(v)}</span>${ic('chevron-right',16)}</button>`;
- }).join('')}</div>`:empty('표시할 문서가 없습니다.',p.docs.length?'검색어나 선택한 필터를 확인하세요.':'문서를 작성하거나, URL과 PDF를 등록할 수 있습니다.',p.docs.length?btn('clear','필터 초기화','rotate-cw'):btn('newdoc','첫 문서 추가','plus','primary'))}</section>`;
+ }).join('')}</div>${rows.length>recordLimit?`<div class="actions">${btn('more-docs','문서 더 보기  ·  '+recordLimit+' / '+rows.length,'chevron-right')}</div>`:''}`:empty('표시할 문서가 없습니다.',p.docs.length?'검색어나 선택한 필터를 확인하세요.':'문서를 작성하거나, URL과 PDF를 등록할 수 있습니다.',p.docs.length?btn('clear','필터 초기화','rotate-cw'):btn('newdoc','첫 문서 추가','plus','primary'))}</section>`;
 }
 function timeline(){
  return hd('개발 연표','단계별 사건과 관련 문서를 시간순으로 검토합니다.',btn('newstage','단계 추가','plus'))+
@@ -1178,23 +1723,26 @@ function graph(){
 }
 function renderBody(){
  main.innerHTML=(IO.volatile?'<div class="context">임시 모드입니다. 창을 닫기 전에 JSON을 백업하세요.</div>':'')+
- (view==='home'?(q?'':hero()+stepsPanel())+registry():view==='docs'?hd('문서 대장','문서와 판본을 검색하고 각 개발 단계와 연결합니다.',btn('md','프로젝트 보고서','book-open')+btn('csv','CSV','download'))+registry():view==='gaps'?hd('원문 미확보','원문 링크, 본문, PDF가 없는 판본이 하나라도 있는 문서입니다. 문서를 열어 해당 판본을 보완하세요.')+registry():view==='timeline'?timeline():view==='graph'?graph():view==='finder'?finderView():nasaView());
+ (view==='home'?(q?'':hero()+stepsPanel())+registry():view==='docs'?hd('문서 대장','문서와 판본을 검색하고 각 개발 단계와 연결합니다.',btn('md','프로젝트 보고서','book-open')+btn('csv','CSV','download'))+registry():view==='gaps'?hd('원문 미확보','원문 링크, 본문, PDF가 없는 판본이 하나라도 있는 문서입니다. 문서를 열어 해당 판본을 보완하세요.')+registry():view==='timeline'?timeline():view==='graph'?graph():view==='finder'?finderView():view==='collect'?Collect.screen():nasaView());
 }
 function render(){sidebar();bar();renderBody();document.title=p.name+' · Folio Projects'}
 function projectForm(edit){
  const x=edit?p:Model.blank('');
  show(edit?'프로젝트 편집':'새 프로젝트',field('프로젝트명 *','name',x.name,'required autofocus placeholder="예: 달 표면 탐사 임무" maxlength="100"')+
  pair(field('소속 기관','org',x.org),field('상위 프로그램','program',x.program))+area('목적 및 범위','summary',x.summary,3)+
+ `<details class="project-visuals"><summary>대표 사진 및 미션 패치</summary>${Artwork.panel()}</details>`+
  (edit?(data.projects.length>1?btn('deleteproject','프로젝트 삭제','trash-2','flat danger tiny'):''):check('기본 검토 단계 포함  ·  SRR, SDR, PDR, CDR, TRR, FRR','defaults',true)),edit?'저장':'프로젝트 만들기',async f=>{
   const val={name:f.name,program:f.program,org:f.org,summary:f.summary};
+  applyArt(val);
   await commit((t,next)=>{
-   if(edit)Object.assign(t,val);
+   if(edit){delete t.artwork;Object.assign(t,val)}
    else{
     if(f.defaults)x.stages=['SRR','SDR','PDR','CDR','TRR','FRR'].map((code,i)=>({id:uid(),code,title:['시스템 요구사항 검토','시스템 정의 검토','예비설계 검토','상세설계 검토','시험 준비 검토','비행 준비 검토'][i],date:'',target:f.name,state:'계획',note:'',source:''}));
     next.projects.push({...x,...val});
    }
   },edit?'프로젝트를 수정했습니다.':'새 프로젝트를 만들었습니다.',()=>switchTo(x.id));
  });
+ const applyArt=Artwork.bind(x);
 }
 function stageForm(id){
  const x=step(id)||{id:uid(),title:'',code:'',state:'계획',target:p.name,date:'',note:'',source:''};
@@ -1245,6 +1793,7 @@ function detail(id,vid,stepId){
  ${muted([d.kind,d.scope,d.author].filter(Boolean).join('  ·  '))}
  <div class="actions">${ext(v.url,d.ntrs&&v.url.includes('ntrs.nasa.gov')?'NTRS 원문 열기':'원문 열기','primary')}${v.file?btn('pdf','PDF 열기','file-text','primary',v.file):''}${btn('editdoc','문서 편집','pencil','',id)}${btn('newrev','새 판본','plus','',id)}${btn('find-doc','프로젝트 찾기','orbit','',id)}</div>
  ${d.projectIndex?`<div class="lookup-box saved"><b>${E(p.name)} · ${E(d.projectIndex.role)}</b> ${muted(d.projectIndex.proof)} ${displayLink(d.projectIndex.source,'색인 근거 열기')} <small>${date(d.projectIndex.date)}</small></div>`:''}
+ ${d.bibliography?`<details><summary>NTRS 서지정보</summary><p class="body">${E(d.bibliography)}</p></details>`:''}
  ${d.abstract?`<details><summary>초록</summary><p class="body">${E(d.abstract)}</p></details>`:''}
  ${d.excerpt?`<details><summary>입력 발췌</summary><p class="body">${E(d.excerpt)}</p></details>`:''}
  ${candidate?`<div class="context"><div><b>${E(s.code)} · ${E(candidate.mode)}</b>${muted(candidate.v?labelV(candidate.v)+' · '+date(candidate.v.date)+(candidate.v!==v?' (아래에 다른 판본 표시 중)':''):'열람 중인 자료는 당시의 적용판으로 확인되지 않았습니다.')}</div></div>`:''}
@@ -1348,6 +1897,7 @@ function capture(i){
     const old=t.docs.find(z=>z.id===lead.id);
     const v=old.versions[0];
     old.title=x.title;old.ntrs=x.id;old.author=x.author||old.author;old.abstract=d.abstract;old.funding=d.funding;old.projectNames=d.projectNames;
+    if(d.bibliography)old.bibliography=d.bibliography;
     v.date=v.date||x.date;v.url=d.versions[0].url;v.source=url;
     v.basis=[v.basis,d.versions[0].basis].filter(Boolean).join('\n');
   },'서지정보를 보완했습니다.',()=>detail(lead.id));
@@ -1429,7 +1979,7 @@ function csv(){
  download(p.name+'-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),true);
 }
 function backup(){
- show('가져오기 및 백업',`<h3>프로젝트 백업</h3>${muted('본문, 연결, 판본, 단계와 연구 노트를 보존합니다. PDF 사본은 별도 보관하세요. '+(IO.local?'전체 이전 시 홈 폴더의 .folio-projects 폴더를 복사하세요.':'브라우저 데이터나 파일 경로가 바뀌면 저장 내용을 찾지 못할 수 있습니다.'))}
+ show('가져오기 및 백업',`<h3>프로젝트 백업</h3>${muted('사진과 미션 패치, 본문, 연결, 판본, 단계와 연구 노트를 보존합니다. PDF 사본은 별도 보관하세요. '+(IO.local?'전체 이전 시 홈 폴더의 .folio-projects 폴더를 복사하세요.':'브라우저 데이터나 파일 경로가 바뀌면 저장 내용을 찾지 못할 수 있습니다.'))}
  <div class="actions">${btn('export','모든 프로젝트 JSON','download')}${btn('exportone','현재 프로젝트 JSON','download')}${btn('csv','판본별 CSV','file-spreadsheet')}${btn('jsontext','백업 복사 및 저장','copy')}${btn('md','프로젝트 보고서','book-open')}</div>
  <h3>Folio 0.1 연동</h3>${muted('현재 프로젝트의 최신판 서지정보와 노트를 Folio 목록으로 변환합니다. 관계, 이력, PDF 사본은 포함되지 않습니다.')}
  <div class="actions">${btn('folio','Folio 목록 내보내기','download')}</div>
@@ -1454,10 +2004,15 @@ function help(){
  <h3>3 · 관련 자료와 실제 적용판</h3><p>단계 선택 시 해당 시점까지 발행된 최신판을 후보로 표시합니다. ‘단계 연결’에서 특정 판본을 선택하고 ‘적용 확인’에 근거를 남겨야 적용판으로 취급합니다. 날짜 미상 판본은 시간 비교에서 제외합니다.</p>
  <h3>4 · 문서 추적</h3><p>문서 관계에는 문서 간 방향과 근거를 기록합니다. 원문 미확보에서는 구판이 빠진 문서도 확인하세요. 원문 연결은 URL 등록 상태로, 접근 권한과 파일의 실제 내용은 원문에서 확인하세요.</p>
  <h3>5 · 프로젝트 역검색</h3><p>제목과 초록을 입력하거나 문서 상세와 NTRS 검색 결과에서 프로젝트 찾기를 누르세요. 주요 후보와 비교·계승·활용 맥락을 나눠 보여줍니다. 후보가 없을 때는 과제명이 적힌 발췌를 추가하세요. 관계는 검토 후 저장해야 색인 기록에 남습니다. 프로젝트마다 역할과 근거를 별도로 관리합니다. PDF 첨부 자체는 분석하지 않습니다.</p>
- <h3>6 · Ares I 예제</h3><p>공개 자료 일부를 선별했습니다. 단계 연결은 탐색용 분류입니다. 각 검토에서 공식 사용했다는 의미는 없습니다. NTRS의 발행일은 원문과 다를 수 있습니다.</p>
- ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.3 · Pretendard · Lucide')}`);
+ <h3>6 · 프로젝트 문서 수집</h3><p>실행판에서 프로젝트명과 추가 검색어로 NTRS 결과를 끝까지 조회합니다. 공개 본문 대조는 선택 사항입니다. 기본 설정에서는 직접 관련 문서를 자동 등록합니다. 나머지 자료는 근거를 검토한 뒤 선택해 등록하세요. 기존 문서는 유지됩니다.</p>
+ <h3>7 · 대표 사진과 미션 패치</h3><p>프로젝트 개요의 이미지 추가에서 사진과 패치를 지정합니다. JSON으로 백업하면 두 이미지도 포함됩니다.</p>
+ <h3>8 · Ares I 예제</h3><p>공개 자료 일부를 선별했습니다. 단계 연결은 탐색용 분류입니다. 각 검토에서 공식 사용했다는 의미는 없습니다. NTRS의 발행일은 원문과 다를 수 있습니다.</p>
+ ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.4 · Pretendard · Lucide')}`);
 }
 async function act(a,id,b){
+ if(a.startsWith('collect-'))return Collect.action(a,id);
+ if(a==='collect'){if(id&&p.id!==id)switchTo(id);return go('collect')}
+ if(a==='more-docs'){recordLimit+=100;return renderBody()}
  if(a.startsWith('find-')||a==='open-index')return finderAction(a,id,b);
  const sid=b.dataset.step;
  const back=()=>modal.close();
@@ -1469,6 +2024,7 @@ async function act(a,id,b){
   case 'nasa':back();return go('nasa');
   case 'newproject':return projectForm(false);
   case 'editproject':return projectForm(true);
+  case 'artwork':return Artwork.edit();
   case 'deleteproject':if(confirm('“'+p.name+'”의 모든 단계와 문서를 삭제할까요?'))return commit((x,n)=>{n.projects=n.projects.filter(y=>x.id!==y.id)},'프로젝트를 삭제했습니다.',()=>switchTo(p.id));return;
   case 'close':return back();
   case 'stage':stage=stage===id?'':id;return renderBody();
@@ -1506,7 +2062,7 @@ async function act(a,id,b){
     const f=Object.fromEntries(new FormData($('#nasaForm')));
     const raw=f.q.trim().replace(/^https?:\/\/ntrs\.nasa\.gov\/citations\/(\d+).*$/i,'$1');
     if(a==='lead'){
-      const isId=/^\d{10,12}$/.test(raw);
+      const isId=/^\d{10,16}$/.test(raw);
       const d=Model.record(isId?'NTRS '+raw:'',raw?'조사 예정 · '+raw:'','기술보고서');
       d.note='NTRS 검색 단서 · '+raw;
       if(isId)d.versions[0].basis='문서번호 확인 필요 · https://ntrs.nasa.gov/citations/'+raw;
@@ -1552,20 +2108,23 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();const fd=new FormData(e.target),f=Object.fromEntries([...fd].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
  const button=e.submitter;if(button)button.disabled=true;
  try{if(e.target.id==='lookupForm')await analyseInput(f);
+ else if(e.target.id==='collectForm')await Collect.start(f);
  else if(e.target.id==='shelfForm')startFinder(doc(f.stored));
  else if(e.target.id==='nasaForm')await nasaSearch(f);else if(dialogState.handler)await dialogState.handler(f,fd)}
  catch(err){fail(err)}finally{if(button)button.disabled=false}
 });
 document.addEventListener('change',e=>{
  const x=e.target;
+ if(x.name==='collectPick')return Collect.pick(x);
  if(x.name==='linkedD'||x.name==='linkedS'){const el=x.form.elements;$('#linkFields').innerHTML=linkFields(doc(el.linkedD.value),el.linkedS.value);return}
+ recordLimit=100;
  if(x.id==='stage')stage=x.value;else if(x.id==='kind')filter=x.value;else if(x.id==='sort')sort=x.value;else if(x.name==='focus')focus=x.value;else return;
  renderBody();
 });
 document.addEventListener('input',e=>{
  if(e.target.id!=='search')return;
  if(!['home','docs','gaps'].includes(view)){if(finder?.busy)resetFinder();view='docs';reset();sidebar();$('.crumb strong').textContent=views.docs}
- q=e.target.value.trim();renderBody();
+ q=e.target.value.trim();recordLimit=100;renderBody();
 });
 document.addEventListener('keydown',e=>{
  if(modal.open)return;

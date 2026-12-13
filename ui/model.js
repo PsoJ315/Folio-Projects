@@ -2,6 +2,14 @@
 const Model=(()=>{
   const uid=()=>crypto.randomUUID?.()||'id'+[...crypto.getRandomValues(new Uint32Array(4))].join('-');
   const fmt='folio-projects-v1';
+  // The register and JSON backups carry the encoded images, so cap their sizes.
+  const artLimits=Object.freeze({photo:512*1024,patch:192*1024});
+  function validImage(src,limit){
+    if(typeof src!=='string'||src.length>limit)return false;
+    const part=src.slice(src.indexOf(',')+1);
+    return /^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/|webp;base64,UklGR)/.test(src)
+      &&part.length>=32&&part.length%4===0&&/^[A-Za-z0-9+/]+={0,2}$/.test(part);
+  }
   const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s./_–—-]/g,'');
   function safeURL(s){
     if(!s)return '';
@@ -26,7 +34,7 @@ const Model=(()=>{
     return {id:uid(),code,title,kind,scope:'',note:'',author:'',ntrs:'',events:[],
       versions:[{id:uid(),label,url,date,body:'',source:'',basis:'',file:'',filename:''}]};
   }
-  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,d.abstract,d.excerpt,d.projectIndex?.role,d.projectIndex?.proof,...(d.projectNames||[]),...(d.funding||[]),...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
+  function search(d,q){return norm([d.title,d.code,d.author,d.ntrs,d.kind,d.scope,d.note,d.abstract,d.bibliography,d.excerpt,d.projectIndex?.role,d.projectIndex?.proof,...(d.projectNames||[]),...(d.funding||[]),...d.versions.flatMap(v=>[v.label,v.body,v.basis,v.filename,v.date])].join(' ')).includes(norm(q))}
   const roles=['관련 자료','소속 연구','비교·참조'];
   function indexDocument(project,source,existingId,entry){
     let d=project.docs.find(item=>item.id===existingId);
@@ -58,6 +66,13 @@ const Model=(()=>{
     ids(data.projects);
     for(const p of data.projects){
       fields(p,'name program org summary'); ok(p.name.trim(),'프로젝트명을 입력하세요.');
+      if(p.artwork!==undefined){
+        const a=p.artwork;
+        ok(a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).every(k=>['photo','patch','position'].includes(k)),'프로젝트 이미지 설정을 확인하세요.');
+        for(const key of Object.keys(artLimits))if(a[key]!==undefined)
+          ok(validImage(a[key],artLimits[key]),'프로젝트 이미지의 형식이나 용량을 확인하세요.');
+        if(a.position!==undefined)ok(Number.isInteger(a.position)&&a.position>=0&&a.position<=100,'사진 위치를 확인하세요.');
+      }
       const ds=ids(p.docs), ss=ids(p.stages);ids(p.edges);
       for(const s of p.stages){
         fields(s,'title code date target note source state'); ok(s.title.trim()&&s.code.trim(),'단계명과 약어가 필요합니다.');links(s);date(s.date);
@@ -65,6 +80,7 @@ const Model=(()=>{
       for(const d of p.docs){
         fields(d,'title code kind scope author note ntrs');ok(d.title.trim(),'문서 제목이 필요합니다.');
         if(d.abstract!==undefined)fields(d,'abstract');
+        if(d.bibliography!==undefined)fields(d,'bibliography');
         if(d.excerpt!==undefined)fields(d,'excerpt');
         if(d.funding!==undefined)ok(Array.isArray(d.funding)&&d.funding.length<=40&&d.funding.every(f=>typeof f==='string'&&f.length<=200));
         if(d.projectNames!==undefined)ok(Array.isArray(d.projectNames)&&d.projectNames.length<=20&&d.projectNames.every(f=>typeof f==='string'&&f.trim()&&f.length<=100));
@@ -109,7 +125,7 @@ const Model=(()=>{
       return {id:uid(),title:d.title,type:d.kind||'기술문헌',group:v.body?'doc':'ref',kind:'REF',url:v.url,author:d.author,year:v.date.slice(0,4),ident:d.code,collection:p.name,tags:d.scope,note:[v.label,d.note,v.body].filter(Boolean).join('\n').slice(0,20000),created:now,updated:now};
     })};
   }
-  return {uid,fmt,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio,roles,indexDocument};
+  return {uid,fmt,artLimits,norm,safeURL,byDate,versions,latest,hasContent,missing,at,blank,record,search,dup,check,fromFolio,toFolio,roles,indexDocument};
 })();
 if(typeof module!=='undefined')module.exports=Model;
 

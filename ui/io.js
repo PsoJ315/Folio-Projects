@@ -4,7 +4,9 @@ const IO=(()=>{
   let conn,volatile=false,memory=null;
   async function post(path,body={}){
     let r;try{r=await fetch('/'+path,{method:'POST',headers:{'x-projects':'1'},body:body instanceof Blob?body:JSON.stringify(body)})}catch{throw Error('로컬 서버에 연결할 수 없습니다. 실행 창을 확인하세요.')}
-    const data=await r.json();if(!r.ok)throw Error(data.error||'요청이 실패했습니다.');return data;
+    const data=await r.json();
+    if(!r.ok)throw Object.assign(Error(data.error||'요청이 실패했습니다.'),{retryAfter:data.retryAfter});
+    return data;
   }
   function db(){
     return new Promise((res,rej)=>{

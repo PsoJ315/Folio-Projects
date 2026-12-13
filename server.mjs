@@ -13,7 +13,7 @@ const home=path.resolve(process.env.PROJECTS_HOME||path.join(os.homedir(),'.foli
 const files=path.join(home,'pdf'), registry=path.join(home,'projects.json');
 fs.mkdirSync(files,{recursive:true,mode:0o700});
 const ui=fileURLToPath(new URL('./ui/',import.meta.url));
-const assets={'lookup-examples.js':'text/javascript','index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript','discovery.js':'text/javascript','finder.js':'text/javascript'};
+const assets={'harvest.js':'text/javascript','collection.js':'text/javascript','artwork.js':'text/javascript','lookup-examples.js':'text/javascript','index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript','discovery.js':'text/javascript','finder.js':'text/javascript'};
 const read=()=>fs.existsSync(registry)?JSON.parse(fs.readFileSync(registry,'utf8')):null;
 async function bytes(req,max=25*1024*1024){
   let n=0;const chunks=[];
@@ -29,6 +29,29 @@ function save(data){
   fs.renameSync(tmp,registry);return {rev:data.rev};
 }
 let calls=[];
+function publicationDate(raw){
+  const s=String(raw||'').slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s)?s:'';
+}
+function bibliography(x){
+  const lines=[];
+  function line(label,...fields){
+    const values=[...new Set(fields.flat().filter(v=>typeof v==='string'&&v.trim()))];
+    if(values.length)lines.push(label+' · '+values.join(' / '));
+  }
+  line('유형',x.stiTypeDetails,x.stiType);
+  line('담당 센터',x.center?.name,x.center?.code);
+  line('저자 소속',(x.authorAffiliations||[]).map(a=>a.meta?.organization?.name));
+  line('문서번호',x.otherReportNumbers);
+  line('분야',x.subjectCategories,x.keywords);
+  for(const pub of x.publications||[]){
+    line('간행물',pub.publicationName,pub.name,pub.publisher,pub.volume,pub.issue,pub.pageRange,publicationDate(pub.publicationDate));
+    line('DOI',pub.doi);
+  }
+  line('학술회의',(x.meetings||[]).map(m=>m.name||m.meetingName));
+  line('과제 및 계약',(x.fundingNumbers||[]).map(f=>f.number));
+  return lines.join('\n').slice(0,1000000);
+}
 async function nasa(body){
   const q=String(body.q||'').trim().slice(0,280);
   if(!q)throw Error('검색어를 입력하세요.');
@@ -36,20 +59,29 @@ async function nasa(body){
   const url=new URL('https://ntrs.nasa.gov/api/citations/'+(id||'search'));
   if(!id){
     url.searchParams.set(['title','reportNumber','q'].includes(body.field)?body.field:'q',q);
-    url.searchParams.set('page.size','12');
-    url.searchParams.set('page.from',String(Math.min(9988,Math.max(0,parseInt(body.from)||0))));
+    const from=Math.min(body.collect===true?9999:9988,Math.max(0,parseInt(body.from)||0));
+    const size=body.collect===true?Math.min(100,10000-from):12;
+    url.searchParams.set('page.size',String(size));
+    url.searchParams.set('page.from',String(from));
     if(body.pdf)url.searchParams.set('disseminated','DOCUMENT_AND_METADATA');
-    for(const [key,suffix] of [['start','-01-01'],['end','-12-31']])if(/^\d{4}$/.test(body[key]))url.searchParams.set(key==='start'?'published.gte':'published.lte',body[key]+suffix);
+    for(const [key,suffix] of [['start','-01-01'],['end','-12-31']]){
+      const value=body[key];
+      const bound=/^\d{4}$/.test(value)?value+suffix:body.collect===true?publicationDate(value):'';
+      if(bound)url.searchParams.set(key==='start'?'published.gte':'published.lte',bound);
+    }
   }
   const r=await nasaFetch(url);
-  if(r.status===404)return {total:0,items:[]};
+  if(r.status===404&&id)return {total:0,items:[]};
   if(!r.ok)throw Error('NTRS 응답 오류 ('+r.status+'). 잠시 후 다시 시도하세요.');
   const j=await r.json();
-  const result={total:id?1:j.stats?.total||0,items:(id?[j]:j.results||[]).map(x=>({
-    id:String(x.id),title:x.title||String(x.id),code:x.otherReportNumbers?.[0]||'NTRS '+x.id,
-    author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).slice(0,8).join(' · '),
-    date:x.publications?.[0]?.publicationDate?.slice(0,10)||'',type:x.stiType||'',
-    pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,32000)||'',
+  if(!id&&(!Array.isArray(j.results)||!Number.isInteger(j.stats?.total)))throw Error('NTRS 검색 결과 형식을 확인할 수 없습니다.');
+  const result={total:id?1:j.stats.total,estimate:!!j.stats?.estimate,items:(id?[j]:j.results).map(x=>({
+    id:String(x.id),title:String(x.title||'').trim()||String(x.id),code:String(x.otherReportNumbers?.[0]||'NTRS '+x.id),
+    author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).join(' · ').slice(0,1000000),
+    bibliography:bibliography(x),
+    date:publicationDate(x.publications?.[0]?.publicationDate),type:x.stiType||'',
+    textAvailable:!!x.downloads?.some(d=>d.links?.fulltext?.endsWith('.txt')),
+    pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,1000000)||'',
     projectNames:Discovery.projectNames(x.fundingNumbers),
     funding:[...new Set((x.fundingNumbers||[]).filter(f=>f.type!=='PROJECT'||!/[a-zA-Z가-힣]/.test(String(f.number||''))).map(f=>String(f.number||'').trim()).filter(v=>v.length>=5&&v.length<=200&&/\d/.test(v)))].slice(0,40)
   }))};
@@ -80,13 +112,16 @@ async function nasa(body){
       }
       result.fulltext=text.slice(0,120000).trim();
       if(result.fulltext)result.notice='NTRS 공개 텍스트 '+result.fulltext.length.toLocaleString('ko')+'자 대조'+(text.length>=120000?' (앞부분)':'');
-    }catch{result.notice='본문을 가져오지 못해 서지정보와 초록을 사용했습니다.'}
+    }catch(e){
+      if(e.retryAfter)throw e;
+      result.notice='본문을 가져오지 못해 서지정보와 초록을 사용했습니다.';
+    }
   }
   return result;
 }
 async function nasaFetch(url,redirect='error'){
   calls=calls.filter(t=>Date.now()-t<900000);
-  if(calls.length>=440)throw Error('NASA 검색을 잠시 후 다시 시도하세요.');
+  if(calls.length>=440)throw Object.assign(Error('NASA 요청 한도에 도달했습니다.'),{retryAfter:Math.ceil((calls[0]+900000-Date.now())/1000)+1});
   calls.push(Date.now());
   let r;
   const signal=AbortSignal.timeout(15500);
@@ -99,6 +134,12 @@ async function nasaFetch(url,redirect='error'){
       calls.push(Date.now());r=await request();
     }
   }catch{throw Error('NASA에 연결하지 못했습니다. 네트워크를 확인하세요.')}
+  if(r.status===429){
+    await r.body?.cancel();
+    const delay=r.headers.get('retry-after');
+    const seconds=Number(delay)||Math.ceil((Date.parse(delay)-Date.now())/1000)||900;
+    throw Object.assign(Error('NASA 요청 한도에 도달했습니다.'),{retryAfter:Math.max(5,seconds)});
+  }
   return r;
 }
 const server=http.createServer(async(req,res)=>{
@@ -125,7 +166,8 @@ const server=http.createServer(async(req,res)=>{
       }
       return json({key});
     }
-    const data=JSON.parse((await bytes(req)).toString()||'{}');
+    const limit=page==='save'?100:page==='export'?200:25;
+    const data=JSON.parse((await bytes(req,limit*1024*1024)).toString()||'{}');
     if(page==='load')return json(read());
     if(page==='save')return json(save(data));
     if(page==='export'){
@@ -138,7 +180,7 @@ const server=http.createServer(async(req,res)=>{
     if(page==='search')return json(await nasa(data));
     if(page==='present')return json({found:/^[0-9a-f]{64}$/.test(data.key)&&fs.existsSync(path.join(files,data.key+'.pdf'))});
     return json({},404);
-  }catch(e){return json({error:e.message},400)}
+  }catch(e){return json({error:e.message,retryAfter:e.retryAfter},e.retryAfter?429:400)}
 });
 server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'Check running server at '+base:e.message);process.exitCode=1});
 server.listen(port,host,()=>{

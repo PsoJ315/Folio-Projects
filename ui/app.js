@@ -4,6 +4,8 @@ const $=(s,dom=document)=>dom.querySelector(s), $$=(s,dom=document)=>[...dom.que
 const E=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 const {uid,byDate,versions,latest,missing,hasContent,safeURL}=Model;
 const extras={
+  picture:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 4-5 4 4"/>',
+  badge:'<path d="M12 2 21 6v6q0 6-9 10-9-4-9-10V6z"/><path d="m8 14 4-7 4 7-4-2z"/>',
   orbit:'<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="4" transform="rotate(-35 12 12)"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   network:'<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>',
@@ -19,24 +21,30 @@ const opts=(a,v)=>a.map(x=>{const [k,l]=Array.isArray(x)?x:[x,x];return `<option
 const labelV=v=>v?.label||'판본 미기재',stages=()=>[...p.stages].sort(byDate);
 const doc=id=>p.docs.find(d=>d.id===id),step=id=>p.stages.find(s=>s.id===id);
 const modal=$('#modal'),main=$('main');
-const views={home:'프로젝트 개요',docs:'문서 대장',timeline:'개발 연표',graph:'문서 관계',gaps:'원문 미확보',nasa:'NTRS 검색',finder:'프로젝트 역검색'};
+const views={home:'프로젝트 개요',docs:'문서 대장',timeline:'개발 연표',graph:'문서 관계',gaps:'원문 미확보',nasa:'NTRS 검색',finder:'프로젝트 역검색',collect:'프로젝트 문서 수집'};
 const kinds=['요구사항','운용개념서','SE 관리계획','인터페이스','설계 문서','검토 기록','의사결정 기록','검증 계획','시험 보고서','분석 보고서','기술보고서','학회논문','발표 초록','연구 노트','기타'];
 const templates={'요구사항':'요구사항 ID\n\n상위 요구사항과 근거\n\n요구사항 본문\n\n검증 방법 및 합격 기준\n','의사결정 기록':'결정할 문제\n\n검토한 대안\n\n결정과 근거\n\n영향받는 문서와 후속 조치\n','검토 기록':'검토 목적\n\n검토 대상과 적용 판본\n\n검토 결과\n\n미해결 사항 · 담당자 · 기한\n','연구 노트':'연구 질문\n\n관찰 및 근거\n\n해석과 한계\n\n후속 조사\n','인터페이스':'연결 대상\n\n교환 항목과 단위\n\n제약 조건\n\n검증 기준\n','검증 계획':'검증 대상 요구사항\n\n방법과 조건\n\n판정 기준\n\n결과 기록 방식\n'};
 let data,p,view='home',stage='',filter='',q='',sort='base',focus='',dialogState={},timeout,activeRev='',remote=null,remoteKey=0,projectMenu=false;
 function tip(t){clearTimeout(timeout);const el=$('#note');el.textContent=t;el.showPopover?.();el.classList.add('show');timeout=setTimeout(()=>{el.classList.remove('show');el.hidePopover?.()},3200)}
 function fail(e){const m=$('#error',modal);if(modal.open&&m){m.textContent=e.message;m.hidden=false;m.scrollIntoView({block:'nearest'})}else tip(e.message)}
 function prefs(){try{localStorage.setItem('folio-project-last',p.id)}catch{}}
-function reset(){stage=filter=q='';sort='base'}
+let recordLimit=100;
+function reset(){recordLimit=100;stage=filter=q='';sort='base'}
 function go(to,id=''){if(to!=='finder'&&finder?.busy)resetFinder();reset();view=to;stage=id;projectMenu=false;document.body.classList.remove('openSide');render();window.scrollTo(0,0)}
 function switchTo(id){resetFinder();p=data.projects.find(x=>x.id===id)||data.projects[0];focus='';remote=null;remoteKey++;prefs();go('home')}
 let saving=false;
-async function commit(edit,msg,after){
+async function commit(edit,msg,after,backgroundProject=''){
   if(saving)throw Error('이전 변경을 저장하고 있습니다.');
   saving=true;
   try{
     const next=structuredClone(data);const x=next.projects.find(t=>t.id===p.id);
-    edit(x,next);next.rev=await IO.save(next);data=next;p=next.projects.find(t=>t.id===p.id)||next.projects[0];
+    edit(x,next);next.rev=await IO.save(next);data=next;Collect.invalidate();p=next.projects.find(t=>t.id===p.id)||next.projects[0];
     if(!step(stage))stage='';if(!doc(focus))focus='';
+    if(backgroundProject){
+      sidebar();
+      if(p.id===backgroundProject&&['home','docs','gaps','collect'].includes(view))renderBody();
+      return;
+    }
     modal.close();render();after?.();tip(IO.volatile?'임시 상태입니다. JSON을 내려받으세요.':msg||'저장했습니다.');
   }finally{saving=false}
 }
@@ -60,13 +68,14 @@ const displayLink=(s,label='근거 보기')=>s?ext(s,label,'lnk'):'';
 function mark(){return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7 19 1l10 5-16 6Z" fill="#759afa"/><path d="m3 9 10 5v16L3 24z" fill="#183fbd"/><path d="m15 14 14-6v8l-14 6Z" fill="#2657ed"/><path d="m15 24 8-3v5l-8 4Z" fill="#729dff"/></svg>`}
 function sidebar(){
  const nav=(key,i,n)=>btn('nav',views[key],i,'nav'+(view===key?' on':''),key,n===undefined?'':`<small>${n}</small>`);
+ const projectButton=(t,active)=>`<button type="button" data-a="${active?'switch':'project'}" data-id="${E(t.id)}" class="${active?'switch':'flat'}">${t.artwork?.patch?`<img class="switch-patch" src="${E(t.artwork.patch)}" alt="">`:ic(active?'orbit':'folder')}<span>${E(t.name)}</span>${active?ic('chevrons-up-down',15):t.id===p.id?ic('check',15):''}</button>`;
  $('#side').innerHTML=`<div class="brand">${mark()}Folio <b>Projects</b>${btn('menu','메뉴 닫기','x','mobile sq flat')}</div>
- <div class="switcher">${btn('switch',p.name,'orbit','switch','',ic('chevrons-up-down',15))}
- ${projectMenu?`<div class="floating">${data.projects.map(t=>btn('project',t.name,t.id===p.id?'check':'folder','flat',t.id)).join('')}${btn('newproject','새 프로젝트','plus','flat blue')}</div>`:''}</div>
+ <div class="switcher">${projectButton(p,true)}
+ ${projectMenu?`<div class="floating">${data.projects.map(t=>projectButton(t,false)).join('')}${btn('newproject','새 프로젝트','plus','flat blue')}</div>`:''}</div>
  ${btn('newproject','새 프로젝트','plus','flat newproject')}
  <div class="navlabel">워크스페이스</div>
  ${nav('home','grid')}${nav('docs','files',p.docs.length)}${nav('timeline','route')}${nav('graph','network')}${nav('gaps','file-search',p.docs.filter(d=>d.versions.some(v=>!hasContent(v))).length)}
- <div class="navlabel">문헌 탐색</div>${nav('nasa','search')}${nav('finder','orbit')}
+ <div class="navlabel">문헌 탐색</div>${nav('nasa','search')}${nav('finder','orbit')}${nav('collect','download')}
  <div class="foot">${btn('backup','가져오기 및 백업','database','nav')}${btn('help','사용 안내','circle-help','nav')}
  <div class="storage ${IO.volatile?'warn':''}"><i></i>${IO.volatile?'임시 모드 · 백업 필요':IO.local?'이 PC에 저장':'이 브라우저에 저장'}</div></div>`;
 }
@@ -96,7 +105,9 @@ function globe(){
 }
 function hero(){
  const stats=[['files','문서',p.docs.length,'docs'],['route','개발 단계',p.stages.length,'timeline'],['network','문서 관계',p.edges.length,'graph']];
- return `<section class="hero">${globe()}<div class="herotxt"><div class="eyebrow">${E([p.org,p.program].filter(Boolean).join('  /  ')||'PROJECT')}${p.sample?'<small>예제</small>':''}</div>
+ return `<section class="hero${p.artwork?.photo?' has-photo':''}${p.artwork?.patch?' has-patch':''}">${Artwork.visual(p.artwork)}
+ ${p.artwork?.photo||p.artwork?.patch?btn('artwork','프로젝트 이미지 편집','picture','art-edit sq tiny'):btn('artwork','이미지 추가','picture','art-edit tiny')}
+ <div class="herotxt"><div class="eyebrow">${E([p.org,p.program].filter(Boolean).join('  /  ')||'PROJECT')}${p.sample?'<small>예제</small>':''}</div>
  <div class="heroTitle"><h1>${E(p.name)}</h1>${btn('editproject','프로젝트 편집','pencil','sq flat tiny')}</div>
  <p>${E(p.summary||'프로젝트 설명을 추가하고 개발 과정을 기록하세요.')}</p>
  <div class="metrics">${stats.map(([i,t,n,k])=>btn('nav',t,i,'flat',k,`<b>${n}</b>`)).join('')}</div></div></section>`;
@@ -124,18 +135,18 @@ function registry(){
  if(sort==='name')rows.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
  const s=step(stage);
  return `<section class="records">
- <div class="sectiontitle"><h2>${q?'검색 결과':view==='gaps'?'미확보 문서':s?E(s.code)+' 관련 문서':'전체 문서'} <span class="count">${rows.length}</span></h2><div class="spacer"></div>
+ <div class="sectiontitle"><h2>${q?'검색 결과':view==='gaps'?'미확보 문서':s?E(s.code)+' 관련 문서':'전체 문서'} <span class="count">${rows.length}</span></h2>${view==='gaps'?'':btn('collect','관련 문서 수집','download','tiny flat blue')}<div class="spacer"></div>
  <div class="filters"><select aria-label="개발 단계 필터" id="stage">${opts([['','전체 단계'],...stages().map(s=>[s.id,s.code+' · '+(s.target||s.title)])],stage)}</select>
  <select aria-label="유형 필터" id="kind">${opts([['','전체 유형'],...[...new Set(p.docs.map(d=>d.kind))]],filter)}</select>
  <select aria-label="정렬" id="sort">${opts([['base','기본 순서'],['date','최신 발행순'],['name','제목순']],sort)}</select></div></div>
  ${s?`<div class="context"><div><b>${E(s.title)} · ${stageDate(s)}</b>${muted('발행일 기준 후보는 적용이 확인된 판본과 구분됩니다.')}</div>${btn('editstage','단계 편집','pencil','tiny',stage)}</div>`:''}
- ${rows.length?`<div class="table"><div class="row th"><span>문서명 / 식별번호</span><span>${view==='gaps'?'미확보 판본':'개발 단계'}</span><span>${s?'당시 판본':'최신 판본'}</span><span>발행일</span><span>${s?'단계 연결':'자료 상태'}</span><span></span></div>${rows.map(d=>{
+ ${rows.length?`<div class="table"><div class="row th"><span>문서명 / 식별번호</span><span>${view==='gaps'?'미확보 판본':'개발 단계'}</span><span>${s?'당시 판본':'최신 판본'}</span><span>발행일</span><span>${s?'단계 연결':'자료 상태'}</span><span></span></div>${rows.slice(0,recordLimit).map(d=>{
   const at=s?Model.at(d,s):null;const missed=versions(d).filter(v=>!hasContent(v));const v=at?at.v:view==='gaps'?missed[0]:latest(d);
   const es=stages().filter(t=>d.events.some(e=>e.id===t.id));
   return `<button class="row" data-a="detail" data-id="${d.id}"><span class="filecell">${docline(d)}</span>
   <span>${view==='gaps'?`${missed.length}개`:es.slice(0,2).map(t=>`<span class="tag" title="${E(t.title)}">${E(t.code)}</span>`).join('')+(es.length>2?`<small>+${es.length-2}</small>`:'')||'—'}</span>
   <span>${E(v?.label||'—')}</span><time>${date(v?.date)}</time><span>${at?`<span class="hint">${E(at.mode)}</span>`:status(v)}</span>${ic('chevron-right',16)}</button>`;
- }).join('')}</div>`:empty('표시할 문서가 없습니다.',p.docs.length?'검색어나 선택한 필터를 확인하세요.':'문서를 작성하거나, URL과 PDF를 등록할 수 있습니다.',p.docs.length?btn('clear','필터 초기화','rotate-cw'):btn('newdoc','첫 문서 추가','plus','primary'))}</section>`;
+ }).join('')}</div>${rows.length>recordLimit?`<div class="actions">${btn('more-docs','문서 더 보기  ·  '+recordLimit+' / '+rows.length,'chevron-right')}</div>`:''}`:empty('표시할 문서가 없습니다.',p.docs.length?'검색어나 선택한 필터를 확인하세요.':'문서를 작성하거나, URL과 PDF를 등록할 수 있습니다.',p.docs.length?btn('clear','필터 초기화','rotate-cw'):btn('newdoc','첫 문서 추가','plus','primary'))}</section>`;
 }
 function timeline(){
  return hd('개발 연표','단계별 사건과 관련 문서를 시간순으로 검토합니다.',btn('newstage','단계 추가','plus'))+
@@ -164,23 +175,26 @@ function graph(){
 }
 function renderBody(){
  main.innerHTML=(IO.volatile?'<div class="context">임시 모드입니다. 창을 닫기 전에 JSON을 백업하세요.</div>':'')+
- (view==='home'?(q?'':hero()+stepsPanel())+registry():view==='docs'?hd('문서 대장','문서와 판본을 검색하고 각 개발 단계와 연결합니다.',btn('md','프로젝트 보고서','book-open')+btn('csv','CSV','download'))+registry():view==='gaps'?hd('원문 미확보','원문 링크, 본문, PDF가 없는 판본이 하나라도 있는 문서입니다. 문서를 열어 해당 판본을 보완하세요.')+registry():view==='timeline'?timeline():view==='graph'?graph():view==='finder'?finderView():nasaView());
+ (view==='home'?(q?'':hero()+stepsPanel())+registry():view==='docs'?hd('문서 대장','문서와 판본을 검색하고 각 개발 단계와 연결합니다.',btn('md','프로젝트 보고서','book-open')+btn('csv','CSV','download'))+registry():view==='gaps'?hd('원문 미확보','원문 링크, 본문, PDF가 없는 판본이 하나라도 있는 문서입니다. 문서를 열어 해당 판본을 보완하세요.')+registry():view==='timeline'?timeline():view==='graph'?graph():view==='finder'?finderView():view==='collect'?Collect.screen():nasaView());
 }
 function render(){sidebar();bar();renderBody();document.title=p.name+' · Folio Projects'}
 function projectForm(edit){
  const x=edit?p:Model.blank('');
  show(edit?'프로젝트 편집':'새 프로젝트',field('프로젝트명 *','name',x.name,'required autofocus placeholder="예: 달 표면 탐사 임무" maxlength="100"')+
  pair(field('소속 기관','org',x.org),field('상위 프로그램','program',x.program))+area('목적 및 범위','summary',x.summary,3)+
+ `<details class="project-visuals"><summary>대표 사진 및 미션 패치</summary>${Artwork.panel()}</details>`+
  (edit?(data.projects.length>1?btn('deleteproject','프로젝트 삭제','trash-2','flat danger tiny'):''):check('기본 검토 단계 포함  ·  SRR, SDR, PDR, CDR, TRR, FRR','defaults',true)),edit?'저장':'프로젝트 만들기',async f=>{
   const val={name:f.name,program:f.program,org:f.org,summary:f.summary};
+  applyArt(val);
   await commit((t,next)=>{
-   if(edit)Object.assign(t,val);
+   if(edit){delete t.artwork;Object.assign(t,val)}
    else{
     if(f.defaults)x.stages=['SRR','SDR','PDR','CDR','TRR','FRR'].map((code,i)=>({id:uid(),code,title:['시스템 요구사항 검토','시스템 정의 검토','예비설계 검토','상세설계 검토','시험 준비 검토','비행 준비 검토'][i],date:'',target:f.name,state:'계획',note:'',source:''}));
     next.projects.push({...x,...val});
    }
   },edit?'프로젝트를 수정했습니다.':'새 프로젝트를 만들었습니다.',()=>switchTo(x.id));
  });
+ const applyArt=Artwork.bind(x);
 }
 function stageForm(id){
  const x=step(id)||{id:uid(),title:'',code:'',state:'계획',target:p.name,date:'',note:'',source:''};
@@ -231,6 +245,7 @@ function detail(id,vid,stepId){
  ${muted([d.kind,d.scope,d.author].filter(Boolean).join('  ·  '))}
  <div class="actions">${ext(v.url,d.ntrs&&v.url.includes('ntrs.nasa.gov')?'NTRS 원문 열기':'원문 열기','primary')}${v.file?btn('pdf','PDF 열기','file-text','primary',v.file):''}${btn('editdoc','문서 편집','pencil','',id)}${btn('newrev','새 판본','plus','',id)}${btn('find-doc','프로젝트 찾기','orbit','',id)}</div>
  ${d.projectIndex?`<div class="lookup-box saved"><b>${E(p.name)} · ${E(d.projectIndex.role)}</b> ${muted(d.projectIndex.proof)} ${displayLink(d.projectIndex.source,'색인 근거 열기')} <small>${date(d.projectIndex.date)}</small></div>`:''}
+ ${d.bibliography?`<details><summary>NTRS 서지정보</summary><p class="body">${E(d.bibliography)}</p></details>`:''}
  ${d.abstract?`<details><summary>초록</summary><p class="body">${E(d.abstract)}</p></details>`:''}
  ${d.excerpt?`<details><summary>입력 발췌</summary><p class="body">${E(d.excerpt)}</p></details>`:''}
  ${candidate?`<div class="context"><div><b>${E(s.code)} · ${E(candidate.mode)}</b>${muted(candidate.v?labelV(candidate.v)+' · '+date(candidate.v.date)+(candidate.v!==v?' (아래에 다른 판본 표시 중)':''):'열람 중인 자료는 당시의 적용판으로 확인되지 않았습니다.')}</div></div>`:''}
@@ -334,6 +349,7 @@ function capture(i){
     const old=t.docs.find(z=>z.id===lead.id);
     const v=old.versions[0];
     old.title=x.title;old.ntrs=x.id;old.author=x.author||old.author;old.abstract=d.abstract;old.funding=d.funding;old.projectNames=d.projectNames;
+    if(d.bibliography)old.bibliography=d.bibliography;
     v.date=v.date||x.date;v.url=d.versions[0].url;v.source=url;
     v.basis=[v.basis,d.versions[0].basis].filter(Boolean).join('\n');
   },'서지정보를 보완했습니다.',()=>detail(lead.id));
@@ -415,7 +431,7 @@ function csv(){
  download(p.name+'-'+today()+'.csv','\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n'),true);
 }
 function backup(){
- show('가져오기 및 백업',`<h3>프로젝트 백업</h3>${muted('본문, 연결, 판본, 단계와 연구 노트를 보존합니다. PDF 사본은 별도 보관하세요. '+(IO.local?'전체 이전 시 홈 폴더의 .folio-projects 폴더를 복사하세요.':'브라우저 데이터나 파일 경로가 바뀌면 저장 내용을 찾지 못할 수 있습니다.'))}
+ show('가져오기 및 백업',`<h3>프로젝트 백업</h3>${muted('사진과 미션 패치, 본문, 연결, 판본, 단계와 연구 노트를 보존합니다. PDF 사본은 별도 보관하세요. '+(IO.local?'전체 이전 시 홈 폴더의 .folio-projects 폴더를 복사하세요.':'브라우저 데이터나 파일 경로가 바뀌면 저장 내용을 찾지 못할 수 있습니다.'))}
  <div class="actions">${btn('export','모든 프로젝트 JSON','download')}${btn('exportone','현재 프로젝트 JSON','download')}${btn('csv','판본별 CSV','file-spreadsheet')}${btn('jsontext','백업 복사 및 저장','copy')}${btn('md','프로젝트 보고서','book-open')}</div>
  <h3>Folio 0.1 연동</h3>${muted('현재 프로젝트의 최신판 서지정보와 노트를 Folio 목록으로 변환합니다. 관계, 이력, PDF 사본은 포함되지 않습니다.')}
  <div class="actions">${btn('folio','Folio 목록 내보내기','download')}</div>
@@ -440,10 +456,15 @@ function help(){
  <h3>3 · 관련 자료와 실제 적용판</h3><p>단계 선택 시 해당 시점까지 발행된 최신판을 후보로 표시합니다. ‘단계 연결’에서 특정 판본을 선택하고 ‘적용 확인’에 근거를 남겨야 적용판으로 취급합니다. 날짜 미상 판본은 시간 비교에서 제외합니다.</p>
  <h3>4 · 문서 추적</h3><p>문서 관계에는 문서 간 방향과 근거를 기록합니다. 원문 미확보에서는 구판이 빠진 문서도 확인하세요. 원문 연결은 URL 등록 상태로, 접근 권한과 파일의 실제 내용은 원문에서 확인하세요.</p>
  <h3>5 · 프로젝트 역검색</h3><p>제목과 초록을 입력하거나 문서 상세와 NTRS 검색 결과에서 프로젝트 찾기를 누르세요. 주요 후보와 비교·계승·활용 맥락을 나눠 보여줍니다. 후보가 없을 때는 과제명이 적힌 발췌를 추가하세요. 관계는 검토 후 저장해야 색인 기록에 남습니다. 프로젝트마다 역할과 근거를 별도로 관리합니다. PDF 첨부 자체는 분석하지 않습니다.</p>
- <h3>6 · Ares I 예제</h3><p>공개 자료 일부를 선별했습니다. 단계 연결은 탐색용 분류입니다. 각 검토에서 공식 사용했다는 의미는 없습니다. NTRS의 발행일은 원문과 다를 수 있습니다.</p>
- ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.3 · Pretendard · Lucide')}`);
+ <h3>6 · 프로젝트 문서 수집</h3><p>실행판에서 프로젝트명과 추가 검색어로 NTRS 결과를 끝까지 조회합니다. 공개 본문 대조는 선택 사항입니다. 기본 설정에서는 직접 관련 문서를 자동 등록합니다. 나머지 자료는 근거를 검토한 뒤 선택해 등록하세요. 기존 문서는 유지됩니다.</p>
+ <h3>7 · 대표 사진과 미션 패치</h3><p>프로젝트 개요의 이미지 추가에서 사진과 패치를 지정합니다. JSON으로 백업하면 두 이미지도 포함됩니다.</p>
+ <h3>8 · Ares I 예제</h3><p>공개 자료 일부를 선별했습니다. 단계 연결은 탐색용 분류입니다. 각 검토에서 공식 사용했다는 의미는 없습니다. NTRS의 발행일은 원문과 다를 수 있습니다.</p>
+ ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.4 · Pretendard · Lucide')}`);
 }
 async function act(a,id,b){
+ if(a.startsWith('collect-'))return Collect.action(a,id);
+ if(a==='collect'){if(id&&p.id!==id)switchTo(id);return go('collect')}
+ if(a==='more-docs'){recordLimit+=100;return renderBody()}
  if(a.startsWith('find-')||a==='open-index')return finderAction(a,id,b);
  const sid=b.dataset.step;
  const back=()=>modal.close();
@@ -455,6 +476,7 @@ async function act(a,id,b){
   case 'nasa':back();return go('nasa');
   case 'newproject':return projectForm(false);
   case 'editproject':return projectForm(true);
+  case 'artwork':return Artwork.edit();
   case 'deleteproject':if(confirm('“'+p.name+'”의 모든 단계와 문서를 삭제할까요?'))return commit((x,n)=>{n.projects=n.projects.filter(y=>x.id!==y.id)},'프로젝트를 삭제했습니다.',()=>switchTo(p.id));return;
   case 'close':return back();
   case 'stage':stage=stage===id?'':id;return renderBody();
@@ -492,7 +514,7 @@ async function act(a,id,b){
     const f=Object.fromEntries(new FormData($('#nasaForm')));
     const raw=f.q.trim().replace(/^https?:\/\/ntrs\.nasa\.gov\/citations\/(\d+).*$/i,'$1');
     if(a==='lead'){
-      const isId=/^\d{10,12}$/.test(raw);
+      const isId=/^\d{10,16}$/.test(raw);
       const d=Model.record(isId?'NTRS '+raw:'',raw?'조사 예정 · '+raw:'','기술보고서');
       d.note='NTRS 검색 단서 · '+raw;
       if(isId)d.versions[0].basis='문서번호 확인 필요 · https://ntrs.nasa.gov/citations/'+raw;
@@ -538,20 +560,23 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();const fd=new FormData(e.target),f=Object.fromEntries([...fd].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
  const button=e.submitter;if(button)button.disabled=true;
  try{if(e.target.id==='lookupForm')await analyseInput(f);
+ else if(e.target.id==='collectForm')await Collect.start(f);
  else if(e.target.id==='shelfForm')startFinder(doc(f.stored));
  else if(e.target.id==='nasaForm')await nasaSearch(f);else if(dialogState.handler)await dialogState.handler(f,fd)}
  catch(err){fail(err)}finally{if(button)button.disabled=false}
 });
 document.addEventListener('change',e=>{
  const x=e.target;
+ if(x.name==='collectPick')return Collect.pick(x);
  if(x.name==='linkedD'||x.name==='linkedS'){const el=x.form.elements;$('#linkFields').innerHTML=linkFields(doc(el.linkedD.value),el.linkedS.value);return}
+ recordLimit=100;
  if(x.id==='stage')stage=x.value;else if(x.id==='kind')filter=x.value;else if(x.id==='sort')sort=x.value;else if(x.name==='focus')focus=x.value;else return;
  renderBody();
 });
 document.addEventListener('input',e=>{
  if(e.target.id!=='search')return;
  if(!['home','docs','gaps'].includes(view)){if(finder?.busy)resetFinder();view='docs';reset();sidebar();$('.crumb strong').textContent=views.docs}
- q=e.target.value.trim();renderBody();
+ q=e.target.value.trim();recordLimit=100;renderBody();
 });
 document.addEventListener('keydown',e=>{
  if(modal.open)return;

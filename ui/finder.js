@@ -7,6 +7,7 @@ function citationDoc(x){
  const d=Model.record(x.code,x.title,({CONFERENCE_PAPER:'학회논문',PRESENTATION:'발표자료',EXTENDED_ABSTRACT:'발표 초록',SPECIAL_PUBLICATION:'특별 간행물'})[x.type]||'기술보고서',x.pdf?url:'',x.date);
  d.author=x.author||'';d.ntrs=x.id;d.abstract=x.abstract||'';d.funding=x.funding||[];
  d.projectNames=x.projectNames||[];
+ if(x.bibliography)d.bibliography=x.bibliography;
  if(x.excerpt)d.excerpt=x.excerpt;
  Object.assign(d.versions[0],{source:url,basis:'NASA STI · NTRS '+x.id+(x.pdf?'':' · PDF 제공 여부 미확인')});
  return d;
@@ -120,7 +121,7 @@ function finderView(){
  ${registered.map(({project:t,doc:r})=>`<article class="lookup-box saved">
  <div class="sectiontitle"><b>${E(t.name)}</b><span class="tag">${E(r.projectIndex?.role||'대장 등록')}</span></div>
  ${muted(r.projectIndex?.proof||'등록만으로 소속이 확인되지는 않습니다.')}
- <div class="actions"><button type="button" class="tiny" data-a="open-index" data-id="${t.id}" data-doc="${r.id}">문서 열기</button>${btn('find-existing',r.projectIndex?'색인 편집':'근거 기록','pencil','tiny flat',t.id)}</div>
+ <div class="actions"><button type="button" class="tiny" data-a="open-index" data-id="${t.id}" data-doc="${r.id}">문서 열기</button>${btn('collect','관련 문서 수집','download','tiny',t.id)}${btn('find-existing',r.projectIndex?'색인 편집':'근거 기록','pencil','tiny flat',t.id)}</div>
  </article>`).join('')||muted('일치하는 문서가 대장에 없습니다.')}`;
  function card(h,i){
    const side=i>=ranked.length;
