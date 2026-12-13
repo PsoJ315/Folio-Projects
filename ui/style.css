@@ -150,3 +150,15 @@ button.related{width:100%;justify-content:flex-start;border-radius:7px;padding:8
 @media(max-width:1000px){.lookup-layout,.lookup-layout.has-results{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(max-width:640px){.lookup-box,.lookup-layout .candidate,.lookup-box.saved{padding:16px}.lookup-evidence{display:block}.lookup-layout .actions button{white-space:normal}.result .actions{gap:6px}.result .actions .spacer{display:none}}
 
+
+.practice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;margin-top:12px}
+.practice-list button{font-variant-numeric:tabular-nums}
+.lookup-layout .candidate.secondary{background:var(--soft);border-color:var(--line)}
+.lookup-layout .candidate.secondary .tag{background:#e8edf4;color:#40546c}
+.lookup-layout .candidate.secondary mark{background:#ffefd2;color:#7e4600}
+.lookup-layout .candidate .sectiontitle h2{flex:1 1 175px}
+.lookup-layout .candidate .sectiontitle .tag{flex-shrink:0}
+.lookup-layout .candidate .lookup-evidence>div{min-width:0}
+.search-aliases{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;color:var(--sub);font-size:13px}
+.search-aliases button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.result-scope{font-size:13px;line-height:1.55;color:#425c81;margin:5px 0;overflow-wrap:anywhere}

@@ -294,9 +294,11 @@ function revForm(id,edit){
 
 function nasaView(){
  const z=remote||{},r=z.result;
+ const alternatives=Discovery.relatedTerms(z.q||p.name);
  return hd('NTRS 검색','NASA 공개 자료에서 검색하고 이 프로젝트에 연결합니다.')+
  `<form id="nasaForm" class="nasa"><div class="query"><select aria-label="검색 범위" name="field">${opts([['q','통합 검색'],['title','제목'],['reportNumber','보고서 번호']],z.field)}</select><input type="search" name="q" required value="${E(z.q||p.name)}" aria-label="NTRS 검색어" placeholder="검색어, NTRS ID 또는 주소"><button type="submit" class="primary">${ic('search')}검색</button></div>
  ${IO.local?`<div class="range">${field('시작 연도','start',z.start,'type="number" min="1800" max="2200"')}${field('종료 연도','end',z.end,'type="number" min="1800" max="2200"')}${check('파일 제공 기록만','pdf',z.pdf)}</div>`:''}
+ ${alternatives.length?`<div class="search-aliases"><span>다른 명칭·장비로 검색</span>${alternatives.map(term=>btn('query-alias',term,'','tiny',term)).join('')}</div>`:''}
  <div class="actions">${btn('offline','Ares 예제 색인 검색 · 14건','database','tiny')}${btn('lead','조사할 문서 기록','file-plus-2','tiny')}</div>
  ${muted('예제 색인은 오프라인으로 검색합니다.  ·  자료 제공 NASA STI Compliance and Distribution Services')}</form>
  ${!IO.local?`<div class="context"><div><b>단일 파일에서는 NASA 검색 페이지를 엽니다.</b>${muted('실시간 검색 결과를 바로 등록하려면 실행판을 이용하세요. 예제 색인의 자료는 여기서도 등록할 수 있습니다.')}</div>${btn('newdoc','직접 등록','plus')}</div>`:''}
@@ -305,7 +307,12 @@ function nasaView(){
  ${r.items.map((t,i)=>{
    const url='https://ntrs.nasa.gov/citations/'+t.id;
    const d=p.docs.find(h=>h.ntrs===t.id||h.versions.some(v=>v.url===url||v.source===url&&h.code===t.code));
-   return `<article class="result"><div class="actions"><span class="tag">${t.pdf?'PDF':'서지정보'}</span>${muted('NTRS '+t.id+' · '+date(t.date))}<div class="spacer"></div>${btn('find-result','프로젝트 찾기','orbit','tiny',i)}${d?btn('detail','등록됨','check','tiny',d.id):btn('capture','등록','plus','tiny',i)}</div>${ext(url,t.title)}${muted(t.author)}${t.abstract?`<details><summary>초록</summary><p>${E(t.abstract)}</p></details>`:''}</article>`;
+   const source=citationDoc(t);
+   const {ranked,references,reason}=Discovery.candidates(source,[p]);
+   const match=ranked[0];
+   const related=references.slice(0,2).map(h=>h.name+' ('+h.relation+')');
+   const summary=[match?'후보 · '+match.name+' ('+match.relation+')':reason,...related].join('   /   ');
+   return `<article class="result"><div class="actions"><span class="tag">${t.pdf?'PDF':'서지정보'}</span>${muted('NTRS '+t.id+' · '+date(t.date))}<div class="spacer"></div>${btn('find-result','프로젝트 찾기','orbit','tiny',i)}${d?btn('detail','등록됨','check','tiny',d.id):btn('capture','등록','plus','tiny',i)}</div>${ext(url,t.title)}${muted(t.author)}<div class="result-scope">${E(source.kind)} · ${E(summary)}</div>${t.abstract?`<details><summary>초록</summary><p>${E(t.abstract)}</p></details>`:''}</article>`;
  }).join('')||empty('검색 결과가 없습니다.','따옴표를 제거하거나 다른 명칭을 입력해 보세요.')}`}`;
 }
 async function nasaSearch(input,from=0){
@@ -326,7 +333,7 @@ function capture(i){
   return commit(t=>{
     const old=t.docs.find(z=>z.id===lead.id);
     const v=old.versions[0];
-    old.title=x.title;old.ntrs=x.id;old.author=x.author||old.author;old.abstract=d.abstract;old.funding=d.funding;
+    old.title=x.title;old.ntrs=x.id;old.author=x.author||old.author;old.abstract=d.abstract;old.funding=d.funding;old.projectNames=d.projectNames;
     v.date=v.date||x.date;v.url=d.versions[0].url;v.source=url;
     v.basis=[v.basis,d.versions[0].basis].filter(Boolean).join('\n');
   },'서지정보를 보완했습니다.',()=>detail(lead.id));
@@ -432,9 +439,9 @@ function help(){
  <h3>2 · 문서 작성과 개정</h3><p>문서 추가에서 본문을 쓰거나 링크, PDF, 서지정보만 등록할 수 있습니다. 문서번호가 같으면 기존 문서에서 새 판본을 추가하세요. 판본 편집은 선택한 기록을 수정합니다.</p>
  <h3>3 · 관련 자료와 실제 적용판</h3><p>단계 선택 시 해당 시점까지 발행된 최신판을 후보로 표시합니다. ‘단계 연결’에서 특정 판본을 선택하고 ‘적용 확인’에 근거를 남겨야 적용판으로 취급합니다. 날짜 미상 판본은 시간 비교에서 제외합니다.</p>
  <h3>4 · 문서 추적</h3><p>문서 관계에는 문서 간 방향과 근거를 기록합니다. 원문 미확보에서는 구판이 빠진 문서도 확인하세요. 원문 연결은 URL 등록 상태로, 접근 권한과 파일의 실제 내용은 원문에서 확인하세요.</p>
- <h3>5 · 프로젝트 역검색</h3><p>제목과 초록을 입력하거나 문서 상세와 NTRS 검색 결과에서 프로젝트 찾기를 누르세요. 명칭과 과제번호가 일치하는 후보를 검토하고 저장하면 색인 기록에 남습니다. 프로젝트마다 역할과 근거를 별도로 관리합니다. PDF 첨부 자체는 분석하지 않습니다.</p>
+ <h3>5 · 프로젝트 역검색</h3><p>제목과 초록을 입력하거나 문서 상세와 NTRS 검색 결과에서 프로젝트 찾기를 누르세요. 주요 후보와 비교·계승·활용 맥락을 나눠 보여줍니다. 후보가 없을 때는 과제명이 적힌 발췌를 추가하세요. 관계는 검토 후 저장해야 색인 기록에 남습니다. 프로젝트마다 역할과 근거를 별도로 관리합니다. PDF 첨부 자체는 분석하지 않습니다.</p>
  <h3>6 · Ares I 예제</h3><p>공개 자료 일부를 선별했습니다. 단계 연결은 탐색용 분류입니다. 각 검토에서 공식 사용했다는 의미는 없습니다. NTRS의 발행일은 원문과 다를 수 있습니다.</p>
- ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.2 · Pretendard · Lucide')}`);
+ ${displayLink('https://www.sti.nasa.gov/harvesting-data-from-ntrs/','NASA STI 자료 안내')}<div class="actions">${btn('resetexample','예제 사본 추가','plus')}${btn('backup','백업 열기','database')}</div>${muted('Folio Projects 0.3 · Pretendard · Lucide')}`);
 }
 async function act(a,id,b){
  if(a.startsWith('find-')||a==='open-index')return finderAction(a,id,b);
@@ -498,6 +505,12 @@ async function act(a,id,b){
       return (!f.start||year>=f.start)&&(!f.end||year<=f.end)&&(!f.pdf||t.pdf)&&raw.replaceAll('"','').split(/\s+/).every(k=>Model.norm(txt).includes(Model.norm(k)));
     });
     remote={...f,from:0,offline:true,result:{total:items.length,items}};return renderBody();
+  }
+  case 'query-alias':{
+    const form=$('#nasaForm');
+    form.elements.q.value=id;
+    if(form.elements.field.value==='reportNumber')form.elements.field.value='q';
+    form.requestSubmit();return;
   }
   case 'prev':case 'next':return nasaSearch(remote,remote.from+(a==='next'?12:-12));
   case 'capture':return capture(+id);

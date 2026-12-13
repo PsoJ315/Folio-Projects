@@ -13,7 +13,7 @@ const home=path.resolve(process.env.PROJECTS_HOME||path.join(os.homedir(),'.foli
 const files=path.join(home,'pdf'), registry=path.join(home,'projects.json');
 fs.mkdirSync(files,{recursive:true,mode:0o700});
 const ui=fileURLToPath(new URL('./ui/',import.meta.url));
-const assets={'index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript','discovery.js':'text/javascript','finder.js':'text/javascript'};
+const assets={'lookup-examples.js':'text/javascript','index.html':'text/html','style.css':'text/css','font.woff2':'font/woff2','icons.js':'text/javascript','model.js':'text/javascript','example.js':'text/javascript','io.js':'text/javascript','app.js':'text/javascript','discovery.js':'text/javascript','finder.js':'text/javascript'};
 const read=()=>fs.existsSync(registry)?JSON.parse(fs.readFileSync(registry,'utf8')):null;
 async function bytes(req,max=25*1024*1024){
   let n=0;const chunks=[];
@@ -50,7 +50,8 @@ async function nasa(body){
     author:(x.authorAffiliations||[]).map(a=>a.meta?.author?.name).filter(Boolean).slice(0,8).join(' · '),
     date:x.publications?.[0]?.publicationDate?.slice(0,10)||'',type:x.stiType||'',
     pdf:!!x.downloads?.some(d=>d.links?.pdf),abstract:x.abstract?.slice(0,32000)||'',
-    funding:[...new Set((x.fundingNumbers||[]).map(f=>String(f.number||'').trim()).filter(v=>v.length>=5&&v.length<=200&&/\d/.test(v)))].slice(0,40)
+    projectNames:Discovery.projectNames(x.fundingNumbers),
+    funding:[...new Set((x.fundingNumbers||[]).filter(f=>f.type!=='PROJECT'||!/[a-zA-Z가-힣]/.test(String(f.number||''))).map(f=>String(f.number||'').trim()).filter(v=>v.length>=5&&v.length<=200&&/\d/.test(v)))].slice(0,40)
   }))};
   if(id && body.includeText===true && String(j.id)===id){
     // Only follow a public text link for this exact record, never a user-supplied URL.
